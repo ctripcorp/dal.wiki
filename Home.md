@@ -23,3 +23,5 @@ Ctrip DAL是携程框架部开发的数据库访问框架。该框架包括代�
 * 袁王成。Java客户端HA，Markdown，AppInternal模块和代码生成器开发
 * 夏光智。代码生成器，数据源管理
 * 张钰。总体测试
+
+![dal](https://github.com/ctripcorp/dal/blob/master/doc/dal.jpg)
