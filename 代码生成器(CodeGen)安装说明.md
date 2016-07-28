@@ -13,5 +13,6 @@
 
 # **3. 如何建立CodeGen的数据库？**
 * CodeGen后台使用MySql作为数据库，如果是第一次运行CodeGen，会弹出向导窗口提示您进行数据库相关的配置。
+* 如果想重新配置数据库信息，请清空项目classpath下jdbc.properties文件的内容，保持空白。
 
 (此处应有图片)
