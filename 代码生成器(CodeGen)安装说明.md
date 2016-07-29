@@ -32,4 +32,4 @@
 * Email：管理员电子邮箱地址
 * Password：管理员密码，用于登录CodeGen系统(后台以MD5加密方式存储)
 
-点击“保存”完成设置。至此，CodeGen的初始化工作已全部完成，您可以开始使用CodeGen了，请继续访问 [代码生成器(CodeGen)使用说明](https://github.com/ctripcorp/dal/wiki/%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8(CodeGen)%E5%AE%89%E8%A3%85%E8%AF%B4%E6%98%8E)
+点击“保存”完成设置。至此，CodeGen的初始化工作已全部完成，您可以开始使用CodeGen了，请继续访问 [代码生成器(CodeGen)使用说明](https://github.com/ctripcorp/dal/wiki/%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8(CodeGen)%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E)
