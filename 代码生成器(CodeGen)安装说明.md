@@ -13,6 +13,23 @@
 
 # **3. 如何建立CodeGen的数据库？**
 * CodeGen后台使用MySql作为数据库，如果是第一次运行CodeGen，会弹出向导窗口提示您进行数据库相关的配置。
-* 如果想重新配置数据库信息，请清空项目classpath下jdbc.properties文件的内容，保持空白。
+* 如果想重新配置数据库信息，请清空项目Classpath下jdbc.properties文件的内容，保持空白。
 
-(此处应有图片)
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_setup_db.png)
+* DB Address：请填入数据库地址，可以是IP或者域名
+* DB Port：数据库端口
+* DB User：用户名
+* DB Password：密码
+
+点击“连接测试”以测试当前数据库地址是否工作，连接成功后点击“下一步”以继续
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_setup_db_step2.png)
+* DB Catalog：选择要保存CodeGen数据的数据库
+* Team Name：请输入DAL Admin Team的名称(DAL Admin Team是CodeGen系统的管理员组，拥有最高的权限)
+* Comment：对Team Name的注释
+* Admin No:管理员工号(该帐号为DAL Admin Team的初始管理员)
+* Name：管理员姓名
+* Email：管理员电子邮箱地址
+* Password：管理员密码，用于登录CodeGen系统(后台以MD5加密方式存储)
+
+点击“保存”完成设置。至此，CodeGen的初始化工作已全部完成，您可以开始使用CodeGen了，请继续访问 [代码生成器(CodeGen)使用说明](https://github.com/ctripcorp/dal/wiki/%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8(CodeGen)%E5%AE%89%E8%A3%85%E8%AF%B4%E6%98%8E)
