@@ -27,7 +27,7 @@
 * DB Catalog：选择要保存CodeGen数据的数据库
 * Team Name：请输入DAL Admin Team的名称(DAL Admin Team是CodeGen系统的管理员组，拥有最高的权限)
 * Comment：对Team Name的注释
-* Admin No:管理员工号(该帐号为DAL Admin Team的初始管理员)
+* Admin No：管理员工号(该帐号为DAL Admin Team的初始管理员)
 * Name：管理员姓名
 * Email：管理员电子邮箱地址
 * Password：管理员密码，用于登录CodeGen系统(后台以MD5加密方式存储)
