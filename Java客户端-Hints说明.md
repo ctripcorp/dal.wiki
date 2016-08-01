@@ -16,6 +16,8 @@
 hints支持流式计算风格，可以在一行代码里面设置多个hints
 
 `hints.inAllShards().sequentialExecute().asyncExecution(), `
+
+关于hints的具体用法，可以参考功能简介
 # 数据库连接相关hints
 ## timeout
 DB操作超时时间，单位秒
@@ -83,11 +85,21 @@ Connection.TRANSACTION_NONE
 单表操作时，指定是否把entity里面为null的字段也进行update。如果不设置缺省为忽略，即某个字段如果为null，则不会主动把该字段对应的数据库字段也置为null
 
 `hints.set(DalHintEnum.updateNullField); `
+## enableIdentityInsert
+缺省的insert会把传入的id去掉，如果该id对应的数据库字段是自增长的主键，使用这个hint允许插入的时候使用传入的id
+
+`dao.insert(new DalHints().enableIdentityInsert(), daoPojo);`
+
+The default insert will still remove id if any, but if you specify the folliwing hint in hints when inserts DB, the id will be kept and used in the sql
 # asyncExecution
 在调用任何DAO的API之前设置DalHints为异步执行模式，则执行的结果会放到hints里面，原方法返回null或0。应用在调用结束后取得Future即可。
 `hints = new DalHints().asyncExecution();`
 
 `(ClientTestModel)hints.getAsyncResult().get();`
+## sequentialExecution
+指定跨shard操作是否顺序执行，缺省情况下，如果操作需要在多个shard上执行，dal会采取并行执行的方式，通过这个hint可以指定为顺序执行。
+
+`hints.inAllShards().sequentialExecute().asyncExecution()`
 ## resultCallback
 在调用任何DAO的API之前设置DalHints为异步回调模式， 传入回调接口，系统会根据执行情况的正常与否，调用不同的API。参数为DalResultCallback。
 
