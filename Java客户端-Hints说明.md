@@ -25,6 +25,29 @@ DB操作超时时间，单位秒
 指明查询结果集的类型。取值为ResultSet.TYPE_FORWARD_ONLY, ResultSet.TYPE_SCROLL_INSENSITIVE, or ResultSet.TYPE_SCROLL_SENSITIVE之一
 
 `hints.set(DalHintEnum.resultSetType, ResultSet.TYPE_FORWARD_ONLY);`
+# resultSetConcurrency
+指定结果集的并发属性。取值为ResultSet.CONCUR_READ_ONLY or ResultSet.CONCUR_UPDATABLE之一
+
+`hints.set(DalHintEnum.resultSetConcurrency, ResultSet.CONCUR_UPDATABLE);`
+# fetchSize
+设置resultSet每次向数据库取的行数
+
+`hints.set(DalHintEnum.fetchSize, 1000);`
+# skipResultsProcessing
+针对调用存储过程的参数设置。如果设置了，则不处理存储过程内部产生的结果集和影响行数。这个参数不影响返回的out参数的获得
+
+`
+DalHints hints = new DalHints();
+hints.set(DalHintEnum.skipResultsProcessing);
+parameters = new StatementParameters();
+parameters.set("userId", Types.INTEGER, testId);
+parameters.registerOut("pName", Types.VARCHAR);
+ 
+DalRowMapperExtractor<Map<String, Object>> extractor = new DalRowMapperExtractor<Map<String, Object>>(new DalColumnMapRowMapper());
+parameters.add(StatementParameter.newBuilder().setResultsParameter(true).setResultSetExtractor(extractor).setName("result").build());
+parameters.add(StatementParameter.newBuilder().setResultsParameter(true).setName("count").build());
+client.call("call getPersonById(?, ?)", parameters, hints);
+`
 
 # shardColValues
 用于分库分表判断的 Map<String, Integer>。key为column name；value 为具体的值。当Dal.config里面配置的Sharding strategy是ShardColModShardStrategy时起作用。
