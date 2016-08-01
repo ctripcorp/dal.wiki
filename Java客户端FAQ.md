@@ -1,18 +1,24 @@
 # 简介
 集中说明dal使用中常见的问题和解决方案
+
 ## 使用BigDecimal字段报错　com.microsoft.sqlserver.jdbc.SQLServerException: Error converting data type nvarchar to decimal
 Use new bigDecimal("123.456") inetad of new bigDecimal(123.456)
+
 ## SQL Server Driver使用 insert with keyHolder报错com.microsoft.sqlserver.jdbc.SQLServerException: 已生成用于更新的结果集
 这是微软的JDBC driver不支持这种方式。可以用不带KeyHolder的insert（hints， pojos）代替原来的方法
+
 ## SQL Server上面，使用batch Update的方式调用SPA批量操作的时候报错java.sql.BatchUpdateException: 已生成用于更新的结果集。
 at com.microsoft.sqlserver.jdbc.SQLServerPreparedStatement.executeBatch(SQLServerPreparedStatement.java:1178)
 这是由于Sql Server的nocount配置为开启的，导致数据库不返回影响行数造成的。
 ## 如果SQL中有名字重复的字段，生成的代码有问题
 需要使用AS指定不同的名字
+
 ## 单个entity的Update操作数据不进去
 需要指定主键
+
 ## 如何支持事务
 Dal 利用command模式来支持Transaction。具体用法参考事务支持
+
 ## 如何限制敏感SQL的日志输出
 分为两种级别的Sensitive:
 1. SQL Statement如果是敏感的。可以通过设置DalHints的sensitive为true来确保SQL语句不被输出到log中，而用“*”代替
@@ -21,11 +27,13 @@ Dal 利用command模式来支持Transaction。具体用法参考事务支持
 2. 参数敏感。需要在创建参数的时候把sensitive参数设置为true。如果参数置为敏感，在生成log的时候会把该参数替换为“*”。
 
 `parameters.setSensitive(name, sqlType, value);`
+
 ## MySqlHelper的replace问题
 Replace into 根据KEY或一个UNIQUE索引来确定记录是否以及存在，所有存在两种情况
 
 1. 如果表中只有一个自增主键，Replace在已有的记录上做update操作
 2. 如果表有一个自增主键, 且还有一个UNIQUE索引，Replace的时候主键为NULL, 这个时候就会根据UNIQUE索引来确认记录是否存在，如存在，原来的记录会被删除，然后新添加一条记录，这个时候主键就会改变(原来的被删除了)
+
 ## MySQL和SQL Server调用SP的问题
 1. MySQL可以使用混合参数，例如call sp_name("test", ?)， 但是SQL Server不允许这么用，会抛错
 2. SQL Server不允许在对SP执行excuteBatch中使用Output Parameters参数
@@ -37,12 +45,14 @@ Replace into 根据KEY或一个UNIQUE索引来确定记录是否以及存在，�
 >    It is possible to use mixed parameter lists to call stored procedures that do not have output parameters. In this case the driver will substitute the parameters locally and use a normal "execute procedure" SQL call; however, this mode of execution is less efficient than an RPC.
 
 >   http://null-pointer.co.uk/wiki/index.php/StoredProcedures
+
 ## SQL Server Table-Valued Parameters是否支持？
 暂不支持，建议用普通的SQL类型重写TVP参数的Store procedure。参考[这里](http://social.msdn.microsoft.com/Forums/sqlserver/en-US/f7377f1c-f235-4870-b4a9-eab041fbd7b5/is-tablevalued-parameters-available-in-java-jdbc?forum=sqldatabaseengine)
 ## SQL Server sql-variant类型的问题
 目前 Microsoft JDBC Driver对该类型的的支持有点问题。
 
 如果使用Connection Pool， 查询包含sql-variant类型的SQL语句，会失败，并且可能导致该连接不可用，会报The connection has been closed Exception
+
 ## VARCHAR索引导致cup占用率高的问题
 > When sending in a parameterized SQL Statement from jdbc to SQL Server, the jdbc driver by default sends parameters as nvarchar (unicode) . Unfortunately if the table has varchar columns and indexes, those indexes are not efficiently used by sql server for resolving the query. This can cause a huge difference in the cost of a query on a large database. for example our queries to find all the runs in which a given protein appeared were avoiding the indexes we had on protein name and taking 2-3 minutes, versus 1-sec response time if the same query was executed with varchar parameters.
  
@@ -62,4 +72,45 @@ Replace into 根据KEY或一个UNIQUE索引来确定记录是否以及存在，�
 
 参考[这里](https://www.labkey.org/issues/home/Developer/issues/details.view?issueId=2690)
 
+## Java中传入的varchar数据类型，全部被当作 Nvarchar，造成执行效率低
+通过修改数据源配置文件datasource.xml中对应DB的option属性，追加SendStringParametersAsUnicode = false即可解决此问题。
 
+微软官方说明如下：
+
+> If the sendStringParametersAsUnicode property is set to "true", String parameters are sent to the server in Unicode format.
+ 
+> If the sendStringParametersAsUnicode property is set to “false", String parameters are sent to the server in non-Unicode format such as ASCII/MBCS instead of Unicode.
+ 
+> The default value for the sendStringParametersAsUnicode property is "true".
+ 
+> Note：
+ 
+> The sendStringParametersAsUnicode property is only checked when sending a parameter value with CHAR, VARCHAR, or LONGVARCHARJDBC types. The new JDBC 4.0 national character methods, such as the setNString, setNCharacterStream,and setNClob methods ofSQLServerPreparedStatement and SQLServerCallableStatement classes, always send their parameter values to the server in Unicode regardless of the setting of this property. For optimal performance with the CHAR,VARCHAR, and LONGVARCHAR JDBC data types, an application should set the sendStringParametersAsUnicode property to "false" and use thesetString, setCharacterStream, and setClob non-national character methods of the SQLServerPreparedStatement andSQLServerCallableStatement classes. When the application sets thesendStringParametersAsUnicode property to "false" and uses a non-national character method to access Unicode data types on the server side (such as nchar, nvarchar and ntext), some data might be lost if the database collation does not support the characters in the String parameters passed by the non-national character method. Note that an application should use the setNString, setNCharacterStream, andsetNClob national character methods of the SQLServerPreparedStatementand SQLServerCallableStatement classes for the NCHAR, NVARCHAR, andLONGNVARCHAR JDBC data types.
+
+## 在MySql中查询包含Timestamp字段的数据时发生异常：java.sql.SQLException: Value '0000-00-00 00:00:00' can not be represented as java.sql.Timestamp
+通过修改数据源配置文件datasource.xml中对应DB的option属性，追加zeroDateTimeBehavior=convertToNull即可解决此问题。
+
+## 生成的DAO里面调用包含DigDecimal的操作报错？
+请注意传入的BigDecimal的小数部位长度要和数据库里面定义的小数部位长度对应，如果超出定义的长度，会报告
+java.sql.BatchUpdateException: Error converting data type nvarchar to decimal.
+
+## MySQL批处理操作返回元素值为-2的数组，[-2，-2，-2....]
+这是由于设置了下列连接串的属性造成的：
+
+option="rewriteBatchedStatements=true;allowMultiQueries=true"
+
+该属性会让mysql把批处理语句通过“；”拼接为一条语句发送到数据库执行。如果没有该选项，缺省状态下批处理是单条依次执行，每条语句单独的一个request。可能存在效率问题。用了该选项后，虽然数据库操作成功，但返回的影响行数值都为-2.
+
+数据库对更新操作的返回值定义为
+
+        /**
+
+         * The constant indicating that a batch statement executed successfully
+
+         * but that no count of the number of rows it affected is available.
+
+         *@since 1.4
+
+         */
+
+        int SUCCESS_NO_INFO = -2;
