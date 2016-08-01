@@ -706,88 +706,9 @@ For more detail, please refer to DalTableDao and DalQueryDao enhancement
                 builder, parameters, 
                 hints.shardBy("type"));
     }
-    
+
 ## 跨shard操作的并发控制
 
 可以通过DalHints来控制，缺省都是并行操作，可以通过设置为sequentialExecute来指定为顺序操作。
 
     hints.inAllShards().sequentialExecute().asyncExecution(), 
-
-# 基于单表的跨shard操作
-通过code gen生成出来的标准dao和构建dao都支持基于表的shard操作。
-
-标准dao里面的方法由DalTableDao提供，操作单个或一组表对应的pojo。
-
-构建dao主要通过特定的sq builder配合DalTableDao相关的api来使用
-
-## 查询
-        List<T> query(QueryBuilder, DalHints) for query list
-        T queryObject(QueryBuilder, DalHints) for query object
-        List<K> query(QueryBuilder queryBuilder, DalHints hints, Class<K> clazz)
-        K queryObject(QueryBuilder queryBuilder, DalHints hints, Class<K> clazz)
-
-示例代码
-
-	/**
-	 * Query Person with paging function
-	 * The pageSize and pageNo must be greater than zero.
-	 */
-	public List<Person> queryAllByPage(int pageNo, int pageSize, DalHints hints)  throws SQLException {
-		hints = DalHints.createIfAbsent(hints);
-
-		SelectSqlBuilder builder = new SelectSqlBuilder();
-		builder.selectAll().atPage(pageNo, pageSize).orderBy("PeopleID", ASC);
-
-		return client.query(builder, hints);
-	}
-	
-## 增删改
-insert, delete, update methods which work with update sql builder, InsertSqlBuilder, DeleteSqlBuilder, UpdateSqlBuilder.
-        int insert(InsertSqlBuilder insertBuilder, DalHints hints)
-        int delete(DeleteSqlBuilder deleteBuilder, DalHints hints)
-        int update(UpdateSqlBuilder updateBuilder, DalHints hints)
-
-示例代码
-
-	/**
-	 * update
-	**/
-	public int update(String Name, Integer ProvinceID, List<Integer> cityIds, Integer proviinceId, DalHints hints) throws SQLException {
-		hints = DalHints.createIfAbsent(hints);
-
-		UpdateSqlBuilder builder = new UpdateSqlBuilder();
-		builder.update("Name", Name, Types.VARCHAR);
-		builder.update("ProvinceID", ProvinceID, Types.INTEGER);
-		builder.inNullable("CityID", cityIds, Types.INTEGER, false);
-		builder.and();
-		builder.equal("ProvinceID", proviinceId, Types.INTEGER, true);
-
-		return client.update(builder, hints);
-	}
-	/**
-	 * insert
-	**/
-	public int insert(Integer CityID, String Name, Integer ProvinceID, DalHints hints) throws SQLException {
-		hints = DalHints.createIfAbsent(hints);
-		
-		InsertSqlBuilder builder = new InsertSqlBuilder();
-		builder.set("CityID", CityID, Types.INTEGER);
-		builder.set("Name", Name, Types.VARCHAR);
-		builder.set("ProvinceID", ProvinceID, Types.INTEGER);
-
-		return client.insert(builder, hints);
-	}
-
-	/**
-	 * delete
-	**/
-	public int delete(List<Integer> cityIds, String name, DalHints hints) throws SQLException {
-		hints = DalHints.createIfAbsent(hints);
-
-		DeleteSqlBuilder builder = new DeleteSqlBuilder();
-		builder.inNullable("CityID", cityIds, Types.INTEGER, true);
-		builder.and();
-		builder.like("Name", name, Types.VARCHAR, false);
-
-		return client.delete(builder, hints);
-	}
