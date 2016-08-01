@@ -29,8 +29,12 @@ Replace into 根据KEY或一个UNIQUE索引来确定记录是否以及存在，�
 ## MySQL和SQL Server调用SP的问题
 1. MySQL可以使用混合参数，例如call sp_name("test", ?)， 但是SQL Server不允许这么用，会抛错
 2. SQL Server不允许在对SP执行excuteBatch中使用Output Parameters参数
+
 >    Output parameter not allowed as argument list prevents use of RPC
+
 >    When calling a stored procedure that has output parameters, the driver has to call the procedure using a remote procedure call (RPC). Stored procedures should be invoked using the special JDBC call escape syntax. For example, {call sp_example(?,?)}. In this case the driver will be able to use an RPC succesfully as all the parameters are represented by parameter markers (?). If however parameters are supplied as a mixture of parameter markers and literals, for example {call sp_example('test',?)}, then the driver is unable to use an RPC and therefore cannot return output parameters. In these circumstances the driver raises an exception and execution fails.
+
 >    It is possible to use mixed parameter lists to call stored procedures that do not have output parameters. In this case the driver will substitute the parameters locally and use a normal "execute procedure" SQL call; however, this mode of execution is less efficient than an RPC.
+
 >   http://null-pointer.co.uk/wiki/index.php/StoredProcedures
 
