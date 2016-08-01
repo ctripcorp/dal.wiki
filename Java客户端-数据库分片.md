@@ -451,3 +451,68 @@ DalTableDao里面的下面操作支持shard的批量操作
                 Assert.fail();
             }
         }
+
+
+## 基于SQL的跨shard操作
+
+基于SQL的跨shard操作是指同一条语句在多个shard上执行。达到这样的效果，只需调用一次API即可。对该功能的支持是通过DalHints来实现的，没有新添加API。本功能的支持也是在DAO层面通过DalRequestExecutor实现，不涉及到DalClient改动。该功能只针对传入语句的API，例如delete和update操作（insert可以利用update API来完成），对传入pojo或pojo list的没效果。
+### 注意
+
+基于SQL的跨shard操作目前只支持数据库级别的shard。暂时不支持表级别的shard，因为无法安全高效的解析和替换SQL里面的表名。
+跨shard操作的两种类型
+### 全shards
+
+如果希望操作在所有shard上都执行，可以通过Dalhints的如下设置来实现
+hints.inAllShards();
+### 指定shard集合
+
+如果希望操作在给定的shard范围上执行，可以通过Dalhints的如下设置来实现
+        // By shards
+        Set<String> shards = new HashSet<>();
+        shards.add("0");
+        shards.add("1");
+        hints.inShards(shards);
+
+查询
+
+下面列出了4个例子，分别是返回列表，返回对象，返回第一个，返回头几个，返回中间几个
+     private List<Short> queryListInAllShard(DalHints hints) throws SQLException {
+        return new DalQueryDao(DATABASE_NAME).query(
+                sqlList, parameters, 
+                hints.inAllShards(), 
+                new ShortRowMapper());
+    }
+===
+    private ClientTestModel queryForObjectInAllShard(DalHints hints) throws SQLException {
+        StatementParameters parameters = new StatementParameters();
+        parameters.set(1, 1);
+        return new DalQueryDao(DATABASE_NAME).queryForObject(
+                sqlObject, parameters, 
+                hints.inAllShards(), 
+                new ClientTestDalRowMapper());
+    }
+===
+    private ClientTestModel queryFirstInAllShard(DalHints hints) throws SQLException {
+        StatementParameters parameters = new StatementParameters();
+        parameters.set(1, 1);
+        return new DalQueryDao(DATABASE_NAME).queryFirst(
+                sqlFirst, parameters, 
+                hints.inAllShards(), 
+                new ClientTestDalRowMapper());
+    }
+===
+     private List<Short> queryTopInAllShard(DalHints hints) throws SQLException {
+        return new DalQueryDao(DATABASE_NAME).queryTop(
+                sqlList, parameters, 
+                hints.inAllShards(), 
+                new ShortRowMapper(), 4);
+    }
+===
+     private List<Short> queryFromInAllShard(DalHints hints) throws SQLException {
+        return new DalQueryDao(DATABASE_NAME).queryFrom(
+                sqlList, parameters, 
+                hints.inAllShards(), 
+                new ShortRowMapper(), 2, 4);
+    }
+
+结果合并
