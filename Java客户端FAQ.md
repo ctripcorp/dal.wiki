@@ -1,2 +1,39 @@
 # 简介
-xxx
+集中说明dal使用中常见的问题和解决方案
+## 使用BigDecimal字段报错　com.microsoft.sqlserver.jdbc.SQLServerException: Error converting data type nvarchar to decimal
+Use new bigDecimal("123.456") inetad of new bigDecimal(123.456)
+## SQL Server Driver使用 insert with keyHolder报错com.microsoft.sqlserver.jdbc.SQLServerException: 已生成用于更新的结果集
+这是微软的JDBC driver不支持这种方式。可以用不带KeyHolder的insert（hints， pojos）代替原来的方法
+## SQL Server上面，使用batch Update的方式调用SPA批量操作的时候报错java.sql.BatchUpdateException: 已生成用于更新的结果集。
+at com.microsoft.sqlserver.jdbc.SQLServerPreparedStatement.executeBatch(SQLServerPreparedStatement.java:1178)
+这是由于Sql Server的nocount配置为开启的，导致数据库不返回影响行数造成的。
+## 如果SQL中有名字重复的字段，生成的代码有问题
+需要使用AS指定不同的名字
+## 单个entity的Update操作数据不进去
+需要指定主键
+## 如何支持事务
+Dal 利用command模式来支持Transaction。具体用法参考事务支持
+## 如何限制敏感SQL的日志输出
+分为两种级别的Sensitive:
+1. SQL Statement如果是敏感的。可以通过设置DalHints的sensitive为true来确保SQL语句不被输出到log中，而用“*”代替
+
+`hints.set(DalHintEnum.sensitive, true);`
+2. 参数敏感。需要在创建参数的时候把sensitive参数设置为true。如果参数置为敏感，在生成log的时候会把该参数替换为“*”。
+
+`parameters.setSensitive(name, sqlType, value);`
+## MySqlHelper的replace问题
+Replace into 根据KEY或一个UNIQUE索引来确定记录是否以及存在，所有存在两种情况
+
+1. 如果表中只有一个自增主键，Replace在已有的记录上做update操作
+2. 如果表有一个自增主键, 且还有一个UNIQUE索引，Replace的时候主键为NULL, 这个时候就会根据UNIQUE索引来确认记录是否存在，如存在，原来的记录会被删除，然后新添加一条记录，这个时候主键就会改变(原来的被删除了)
+## MySQL和SQL Server调用SP的问题
+1. MySQL可以使用混合参数，例如call sp_name("test", ?)， 但是SQL Server不允许这么用，会抛错
+2. SQL Server不允许在对SP执行excuteBatch中使用Output Parameters参数
+>    Output parameter not allowed as argument list prevents use of RPC
+
+    When calling a stored procedure that has output parameters, the driver has to call the procedure using a remote procedure call (RPC). Stored procedures should be invoked using the special JDBC call escape syntax. For example, {call sp_example(?,?)}. In this case the driver will be able to use an RPC succesfully as all the parameters are represented by parameter markers (?). If however parameters are supplied as a mixture of parameter markers and literals, for example {call sp_example('test',?)}, then the driver is unable to use an RPC and therefore cannot return output parameters. In these circumstances the driver raises an exception and execution fails.
+
+    It is possible to use mixed parameter lists to call stored procedures that do not have output parameters. In this case the driver will substitute the parameters locally and use a normal "execute procedure" SQL call; however, this mode of execution is less efficient than an RPC.
+
+    http://null-pointer.co.uk/wiki/index.php/StoredProcedures
+
