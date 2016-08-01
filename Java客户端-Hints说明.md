@@ -12,6 +12,10 @@
 的方式设置。但常用的hints一般会有对应的简化方法直接设置，例如
 
 `DalHints hints = context.getHints().timeout(1);`
+
+hints支持流式计算风格，可以在一行代码里面设置多个hints
+
+`hints.inAllShards().sequentialExecute().asyncExecution(), `
 # 数据库连接相关hints
 ## timeout
 DB操作超时时间，单位秒
@@ -89,7 +93,11 @@ Connection.TRANSACTION_NONE
 
 `hints = new DalHints().callbackWith(callback);`
 
-DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
+DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用。
+
+异步和跨shard执行可以结合使用，如下
+
+`hints.inAllShards().sequentialExecute().asyncExecution(), `
 
 # sensitive
 定义当前执行的SQL是否属于敏感语句。如果设置，在记录log的时候会把SQL替换为"*". 如果需要设置参数的敏感性，需要调用StatementParameters.setSensitive()方法族，设置后，参数在log里面也会被替换为“*”。注意敏感设置和加密是两个不同的概念，可以即敏感又加密。
@@ -137,6 +145,16 @@ DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
 帮助定位table shard的值
 
 `model = dao.queryByPk(pk, new DalHints().setTableShardValue(i));`
+## shardBy
+指定用于shard判断的参数名称
+
+`List<Integer> inParam = new ArrayList<>();`
+`inParam.add(0);`
+`inParam.add(1);`
+`parameters.setInParameter(1, "type", Types.INTEGER, inParam);`
+`new DalQueryDao(DATABASE_NAME).query(
+            builder, parameters, 
+            hints.shardBy("type"));`
 # 其他
 ## forceAutoCommit
 Note. This hint is actually useless, there is no use case that we need to use it.
