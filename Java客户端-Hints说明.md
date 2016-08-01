@@ -1,11 +1,11 @@
 # 简介
 本页面包含Dal Hints的详细说明和用法。DalHints是在必须的DB操作参数之外额外传递给DAL的参数，用于：
 
-1. 提供DAL完成操作的额外指令，以覆盖缺省值会缺省计算结果
+1. 提供DAL完成操作的额外指令，以覆盖缺省值或者缺省计算结果
 2. 传入特殊参数，例如排序器
 3. 传出特殊返回值，例如自增id
 
-Dal Hint一般通过
+可用的Dal Hint定义在DalHintEnum，一般通过
 
 `hints.set(DalHintEnum.timeout, 1000);`
 
@@ -75,15 +75,46 @@ Connection.TRANSACTION_NONE
 `hints = new DalHints(DalHintEnum.continueOnError);`
 
 `int count = dao.insert(hints, pList);`
-# updateNullField
+## updateNullField
 单表操作时，指定是否把entity里面为null的字段也进行update。如果不设置缺省为忽略，即某个字段如果为null，则不会主动把该字段对应的数据库字段也置为null
 
 `hints.set(DalHintEnum.updateNullField); `
+# asyncExecution
+在调用任何DAO的API之前设置DalHints为异步执行模式，则执行的结果会放到hints里面，原方法返回null或0。应用在调用结束后取得Future即可。
+`hints = new DalHints().asyncExecution();`
+
+`(ClientTestModel)hints.getAsyncResult().get();`
+## resultCallback
+在调用任何DAO的API之前设置DalHints为异步回调模式， 传入回调接口，系统会根据执行情况的正常与否，调用不同的API。参数为DalResultCallback。
+
+`hints = new DalHints().callbackWith(callback);`
+
+DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
+
 # sensitive
 定义当前执行的SQL是否属于敏感语句。如果设置，在记录log的时候会把SQL替换为"*". 如果需要设置参数的敏感性，需要调用StatementParameters.setSensitive()方法族，设置后，参数在log里面也会被替换为“*”。注意敏感设置和加密是两个不同的概念，可以即敏感又加密。
 
 `hints.set(DalHintEnum.sensitive);`
 # 数据库或表的shard相关
+## allShards
+如果希望操作在所有shard上都执行，可以通过Dalhints的如下设置来实现
+
+`hints.inAllShards();`
+## shards
+如果希望操作在给定的shard范围上执行，可以通过Dalhints的如下设置来实现
+
+`Set<String> shards = new HashSet<>();`
+`shards.add("0");`
+`shards.add("1");`
+`hints.inShards(shards);`
+## resultMerger
+由于查询可以在多个shard上执行，为了保证返回的结果是用户希望的顺序，DAL支持用户自定义的结果合并接口ResultMerger。
+
+`List<Short> result = queryListInAllShard(hints.mergeBy(new TestResultMerger()));`
+## resultSorter
+由于查询可以在多个shard上执行，为了保证返回的结果是用户希望的顺序，可以简单的传入一个Comparator<T>作为排序的sorter。这个sorter会配合缺省的ResultMerger实现。
+
+`List<Short> result = queryListInAllShard(hints.sortBy(new TestComparator()));`
 ## shardColValues
 用于分库分表判断的 Map<String, Integer>。key为column name；value 为具体的值。当Dal.config里面配置的Sharding strategy是ShardColModShardStrategy时起作用。
 
