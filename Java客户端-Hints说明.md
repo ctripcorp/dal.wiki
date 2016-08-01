@@ -8,3 +8,13 @@
 通过直接指定shard id的方式决定数据库操作针对哪个shard
 
 `model = dao.queryByPk(1, new DalHints().inShard(String.valueOf(i)));`
+# tableShard
+通过直接指定table shard id的方式决定数据库操作针对哪个table shard。可以直接调用DalHints().inTableShard(i)
+
+`model = dao.queryByPk(pk, new DalHints().inTableShard(i));`
+# shardValue
+帮助定位DB shard的值
+
+`model = dao.queryByPk(1, new DalHints().setShardValue(String.valueOf(i)));`
+
+`model = dao.queryByPk(1, new DalHints().setShardValue(i));`
