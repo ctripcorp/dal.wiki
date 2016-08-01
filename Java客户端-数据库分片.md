@@ -473,16 +473,17 @@ hints.inAllShards();
         shards.add("1");
         hints.inShards(shards);
 
-查询
+## 查询
 
 下面列出了4个例子，分别是返回列表，返回对象，返回第一个，返回头几个，返回中间几个
+
      private List<Short> queryListInAllShard(DalHints hints) throws SQLException {
         return new DalQueryDao(DATABASE_NAME).query(
                 sqlList, parameters, 
                 hints.inAllShards(), 
                 new ShortRowMapper());
     }
-===
+
     private ClientTestModel queryForObjectInAllShard(DalHints hints) throws SQLException {
         StatementParameters parameters = new StatementParameters();
         parameters.set(1, 1);
@@ -491,7 +492,7 @@ hints.inAllShards();
                 hints.inAllShards(), 
                 new ClientTestDalRowMapper());
     }
-===
+
     private ClientTestModel queryFirstInAllShard(DalHints hints) throws SQLException {
         StatementParameters parameters = new StatementParameters();
         parameters.set(1, 1);
@@ -500,14 +501,14 @@ hints.inAllShards();
                 hints.inAllShards(), 
                 new ClientTestDalRowMapper());
     }
-===
+
      private List<Short> queryTopInAllShard(DalHints hints) throws SQLException {
         return new DalQueryDao(DATABASE_NAME).queryTop(
                 sqlList, parameters, 
                 hints.inAllShards(), 
                 new ShortRowMapper(), 4);
     }
-===
+
      private List<Short> queryFromInAllShard(DalHints hints) throws SQLException {
         return new DalQueryDao(DATABASE_NAME).queryFrom(
                 sqlList, parameters, 
@@ -515,4 +516,162 @@ hints.inAllShards();
                 new ShortRowMapper(), 2, 4);
     }
 
-结果合并
+### 结果合并
+
+由于查询可以在多个shard上执行，为了保证返回的结果是用户希望的顺序，DAL支持用户自定义的结果合并接口ResultMerger，或者简单的传入一个Comparator<T>作为排序的sorter。并且为ResultMerger提供了缺省的常用实现。
+
+    public interface ResultMerger<T> {
+        void addPartial(String shard, T partial) throws SQLException;
+        T merge() throws SQLException;
+         
+        static class IntSummary implements ResultMerger<Integer>{
+            private int total;
+            @Override
+            public void addPartial(String shard, Integer partial) {
+                total += partial.intValue();
+            }
+            @Override
+            public Integer merge() {
+                return total;
+            }
+        }
+
+代码示例1，使用ResultMerger
+
+    @Test
+    public void testQueryListAllShardsWithMerger() {
+        try {
+            DalHints hints = new DalHints();
+            List<Short> result = queryListInAllShard(hints.mergeBy(new TestResultMerger()));
+            Short t = result.get(0);
+            assertEquals(new Short((short)3), t);
+        } catch (Exception e) {
+            fail();
+        }
+    }
+
+代码示例2，使用Comparator<T>
+
+    @Test
+    public void testQueryListAllShardsWithSorter() {
+        try {
+            DalHints hints = new DalHints();
+            List<Short> result = queryListInAllShard(hints.sortBy(new TestComparator()));
+            assertEquals(6, result.size());
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+    
+    private class TestComparator implements Comparator<Short>{
+        @Override
+        public int compare(Short o1, Short o2) {
+            return o1.compareTo(o2);
+        }
+    }
+
+### 综合例子
+
+异步和跨shard执行可以结合使用，如下
+
+        @Test
+        public void testQueryListAllShardsWithRowCallbackSequentialAsync() {
+            try {
+                DalHints hints = new DalHints();
+                TestDalRowCallback callback = new TestDalRowCallback();
+                new DalQueryDao(DATABASE_NAME).query(
+                        sqlListQuantity, parameters, 
+                        hints.inAllShards().sequentialExecute().asyncExecution(), 
+                        callback);
+                 
+                // Make sure the execution is completed
+                hints.getAsyncResult().get();
+                // 66 = (10 + 11 + 12)*2
+                assertEquals(66, callback.result.get());
+            } catch (Exception e) {
+                fail();
+            }        
+        }
+         
+        private static class TestDalRowCallback implements DalRowCallback {
+            AtomicInteger result = new AtomicInteger();
+            public void process(ResultSet rs) throws SQLException {
+                result.addAndGet(rs.getShort("quantity"));
+            }
+        }
+
+## 更新
+
+跨shard更新只需在调用前指定inAllShards和inShards即可
+
+代码示例
+    @Test
+    public void testUpdatePlainAllShardsCallback() throws SQLException{
+        String sql = "UPDATE " + TABLE_NAME
+                + " SET address = 'CTRIP' WHERE id = 1";
+        StatementParameters parameters = new StatementParameters();
+        IntCallback callback = new IntCallback();
+        DalHints hints = new DalHints().callbackWith(callback);
+         
+        int res;
+         
+        // By allShards
+        sql = "UPDATE " + TABLE_NAME
+                + " SET address = 'CTRIP' WHERE id = 1";
+        res = dao.update(sql, parameters, hints.inAllShards());
+        assertEquals(0, res);
+        res = callback.getInt();
+        assertResEquals(2, res);
+        assertEquals("CTRIP", dao.queryByPk(1, new DalHints().inShard(0)).getAddress());
+        assertEquals("CTRIP", dao.queryByPk(1, new DalHints().inShard(1)).getAddress());
+    }
+    
+    @Test
+    public void testUpdatePlainShards() throws SQLException{
+        String sql = "UPDATE " + TABLE_NAME
+                + " SET address = 'CTRIP' WHERE id = 1";
+        StatementParameters parameters = new StatementParameters();
+        DalHints hints = new DalHints();
+        int res;
+         
+        // By shards
+        Set<String> shards = new HashSet<>();
+        shards.add("0");
+        shards.add("1");
+        sql = "UPDATE " + TABLE_NAME
+                + " SET address = 'CTRIP' WHERE id = 1";
+        res = dao.update(sql, parameters, new DalHints().inShards(shards));
+        assertResEquals(2, res);
+        assertEquals("CTRIP", dao.queryByPk(1, new DalHints().inShard(0)).getAddress());
+        assertEquals("CTRIP", dao.queryByPk(1, new DalHints().inShard(1)).getAddress());
+    }
+
+## 删除
+
+跨shard删除只需在调用前指定inAllShards和inShards即可
+
+    @Test
+    public void testDeleteWithWhereClauseShards() throws SQLException{
+        String whereClause = "type=?";
+        StatementParameters parameters = new StatementParameters();
+        parameters.set(1, Types.SMALLINT, 1);
+        DalHints hints = new DalHints();
+        int res;
+         
+        // By shards
+        Set<String> shards = new HashSet<>();
+        shards.add("0");
+        shards.add("1");
+        assertEquals(3, getCountByDb(dao, 0));
+        assertEquals(3, getCountByDb(dao, 1));
+        res = dao.delete(whereClause, parameters, new DalHints().inShards(shards));
+        assertResEquals(6, res);
+        assertEquals(0, dao.query(whereClause, parameters, new DalHints().inShards(shards)).size());
+    }
+
+## 跨shard操作的并发控制
+
+可以通过DalHints来控制，缺省都是并行操作，可以通过设置为sequentialExecute来指定为顺序操作。
+
+    hints.inAllShards().sequentialExecute().asyncExecution(), 
