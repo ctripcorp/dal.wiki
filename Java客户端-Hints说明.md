@@ -5,6 +5,14 @@
 2. 传入特殊参数，例如排序器
 3. 传出特殊返回值，例如自增id
 
+Dal Hint一般通过
+
+`hints.set(DalHintEnum.timeout, 1000);`
+
+的方式设置。但常用的hints一般会有对应的简化方法直接设置，例如
+
+`DalHints hints = context.getHints().timeout(1);`
+
 # timeout
 DB操作超时时间，单位秒
 
@@ -13,6 +21,10 @@ DB操作超时时间，单位秒
 或者
 
 `hints.set(DalHintEnum.timeout, 1000);`
+# resultSetType
+指明查询结果集的类型。取值为ResultSet.TYPE_FORWARD_ONLY, ResultSet.TYPE_SCROLL_INSENSITIVE, or ResultSet.TYPE_SCROLL_SENSITIVE之一
+
+`hints.set(DalHintEnum.resultSetType, ResultSet.TYPE_FORWARD_ONLY);`
 
 # shardColValues
 用于分库分表判断的 Map<String, Integer>。key为column name；value 为具体的值。当Dal.config里面配置的Sharding strategy是ShardColModShardStrategy时起作用。
