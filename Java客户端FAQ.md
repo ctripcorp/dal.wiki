@@ -104,13 +104,17 @@ option="rewriteBatchedStatements=true;allowMultiQueries=true"
 数据库对更新操作的返回值定义为
 
         /**
-
          * The constant indicating that a batch statement executed successfully
-
          * but that no count of the number of rows it affected is available.
-
          *@since 1.4
-
          */
-
         int SUCCESS_NO_INFO = -2;
+
+## 常见com.ctrip.platform.dal.exceptions.DalException
+要看里面的root cause  
+
+***
+* 异常 * 可能原因 *
+* org.apache.tomcat.jdbc.pool.ConnectionPool.abandon Connection has been abandoned PooledConnection * 操作时间过长，导致连接池认为连接失效了，需要延长超时时间 *
+* java.sql.SQLException: com.microsoft.sqlserver.jdbc.SQLServerException: The connection is closed. * 数据中心交换机异常重启，这时需要找ops或DBA核实 *
+* com.microsoft.sqlserver.jdbc.SQLServerException: Socket closed * JVM分配的内存太小，在大数据量读写情况下会导致GC时间过长，造成交换机或数据库主动断掉链接 *
