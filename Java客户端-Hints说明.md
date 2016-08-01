@@ -18,3 +18,15 @@
 `model = dao.queryByPk(1, new DalHints().setShardValue(String.valueOf(i)));`
 
 `model = dao.queryByPk(1, new DalHints().setShardValue(i));`
+# tableShardValue
+帮助定位table shard的值
+
+`model = dao.queryByPk(pk, new DalHints().setTableShardValue(i));`
+# forceAutoCommit
+Note. This hint is actually useless, there is no use case that we need to use it.
+
+used in batch sp batch update, when set the connection auto commit will be true.
+
+Note that SQL server does not support auto commit for batch update.
+
+My sql support it. But this won't work when mysql has the following settings in datasource.xml: connectionProperties="rewriteBatchedStatements=true;allowMultiQueries=true"
