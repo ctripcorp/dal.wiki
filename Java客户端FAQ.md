@@ -37,4 +37,29 @@ Replace into 根据KEY或一个UNIQUE索引来确定记录是否以及存在，�
 >    It is possible to use mixed parameter lists to call stored procedures that do not have output parameters. In this case the driver will substitute the parameters locally and use a normal "execute procedure" SQL call; however, this mode of execution is less efficient than an RPC.
 
 >   http://null-pointer.co.uk/wiki/index.php/StoredProcedures
+## SQL Server Table-Valued Parameters是否支持？
+暂不支持，建议用普通的SQL类型重写TVP参数的Store procedure。参考[这里](http://social.msdn.microsoft.com/Forums/sqlserver/en-US/f7377f1c-f235-4870-b4a9-eab041fbd7b5/is-tablevalued-parameters-available-in-java-jdbc?forum=sqldatabaseengine)
+## SQL Server sql-variant类型的问题
+目前 Microsoft JDBC Driver对该类型的的支持有点问题。
+
+如果使用Connection Pool， 查询包含sql-variant类型的SQL语句，会失败，并且可能导致该连接不可用，会报The connection has been closed Exception
+## VARCHAR索引导致cup占用率高的问题
+> When sending in a parameterized SQL Statement from jdbc to SQL Server, the jdbc driver by default sends parameters as nvarchar (unicode) . Unfortunately if the table has varchar columns and indexes, those indexes are not efficiently used by sql server for resolving the query. This can cause a huge difference in the cost of a query on a large database. for example our queries to find all the runs in which a given protein appeared were avoiding the indexes we had on protein name and taking 2-3 minutes, versus 1-sec response time if the same query was executed with varchar parameters.
+ 
+> jTDS has a connection URL setting that can change this behavior for a connection, this solution is discussed here : http://www.mcse.ms/message1255517.html
+ it involves adding a property string to the connection url. The problem with this solution is that is is all or nothing; wheras cpas is currently a mix of nvarchar and varchar columns. (many of the largest datasets in ms2 use varchar and would double in size if converted to nvarchar.
+ 
+> another solution is to add explicit casts to the SQL Statement so that the driver behavior of sending unicode won't cause an index scan instead of seek. for example a clause that looks like
+ 
+> SELECT ... WHERE prot.FastaSequences.LookupString = ? 
+
+> could be rewritten in SimpleFilter or possibly the Query layer to recognize that the target of the parameter comparison is a varchar field instead of an nvarchar field, and rewwrite the query to look like:
+ 
+> SELECT ... WHERE prot.FastaSequences.LookupString = CAST(? AS VARCHAR) 
+
+
+> A third solution is to rely on developers to change important queries so that they either do the casts explicitly whenever the target is a varchar column, or don't use parameter markers for these columns 
+
+参考[这里](https://www.labkey.org/issues/home/Developer/issues/details.view?issueId=2690)
+
 
