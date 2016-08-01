@@ -2,7 +2,12 @@
 本页面包含Dal Hints的详细说明和用法
 # timeout
 DB操作超时时间，单位秒
+
 `DalHints hints = context.getHints().timeout(1);`
+
+或者
+
+`hints.set(DalHintEnum.timeout, 1000);`
 
 # shardColValues
 用于分库分表判断的 Map<String, Integer>。key为column name；value 为具体的值。当Dal.config里面配置的Sharding strategy是ShardColModShardStrategy时起作用。
