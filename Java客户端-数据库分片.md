@@ -267,3 +267,187 @@ shardId〉shardValue〉shardColValue〉parameters〉fields
             Assert.assertEquals(id * (shardId + 1) * (i+1), model.getQuantity().intValue());
         }
 
+按照fields的例子
+
+        /**
+         * Test Insert multiple entities with key-holder
+         * @throws SQLException
+         */
+        @Test
+        public void testInsertMultipleAsListWithKeyHolderFail() throws SQLException{
+            List<ClientTestModel> entities = createListNoId(3);
+            KeyHolder holder = createKeyHolder();
+            int res;
+            try {
+                res = dao.insert(new DalHints(), holder, entities);
+                Assert.fail();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+         
+        @Test
+        public void testInsertMultipleAsListWithKeyHolderByShard() throws SQLException{
+            for(int i = 0; i < mod; i++) {
+                // By shard
+                testInsertMultipleAsListWithKeyHolder(i, new DalHints().inShard(i));
+            }
+        }
+        @Test
+        public void testInsertMultipleAsListWithKeyHolderByShardValue() throws SQLException{
+            for(int i = 0; i < mod; i++) {
+                // By shardValue
+                testInsertMultipleAsListWithKeyHolder(i, new DalHints().setShardValue(i));
+            }
+        }
+         
+        @Test
+        public void testInsertMultipleAsListWithKeyHolderByShardCol() throws SQLException{
+            for(int i = 0; i < mod; i++) {
+                // By shardColValue
+                testInsertMultipleAsListWithKeyHolder(i, new DalHints().setShardColValue("index", i));
+            }
+        }
+         
+        @Test
+        public void testInsertMultipleAsListWithKeyHolderByShardCol2() throws SQLException{
+            for(int i = 0; i < mod; i++) {
+                // By shardColValue
+                testInsertMultipleAsListWithKeyHolder(i, new DalHints().setShardColValue("dbIndex", i));
+            }
+        }
+        @Test
+        public void testInsertMultipleAsListWithKeyHolderByFields() throws SQLException{
+            List<ClientTestModel> entities = createListNoId(3);
+            int res;
+            KeyHolder holder = createKeyHolder();
+            deleteAllShardsByDbTable(dao, mod, tableMod);
+             
+            // By fields not same shard
+            holder = createKeyHolder();
+            entities.get(0).setTableIndex(0);
+            entities.get(0).setDbIndex(0);
+            entities.get(1).setTableIndex(1);
+            entities.get(1).setDbIndex(1);
+             
+            entities.get(2).setTableIndex(2);
+            entities.get(2).setDbIndex(2);
+             
+            res = dao.insert(new DalHints(), holder, entities);
+            assertResEquals(3, res);
+            Assert.assertEquals(1, getCount(0, 0));
+            Assert.assertEquals(1, getCount(1, 1));
+            Assert.assertEquals(1, getCount(0, 2));
+            assertKeyHolder(holder);
+        }
+        /**
+         * Test Insert multiple entities with key-holder
+         * @throws SQLException
+         */
+        public void testInsertMultipleAsListWithKeyHolder(int shardId, DalHints hints) throws SQLException{
+            List<ClientTestModel> entities = createListNoId(3);
+            KeyHolder holder = new KeyHolder();
+            int res;
+            try {
+                res = dao.insert(hints.clone(), holder, entities);
+                Assert.fail();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            for(int i = 0; i < tableMod; i++) {
+                int j = 1;
+                // By tabelShard
+                holder = createKeyHolder();
+                res = dao.insert(hints.clone().inTableShard(i), holder, entities);
+                assertResEquals(3, res);
+                Assert.assertEquals((i + 1) + j++ * 3, getCount(shardId, i));
+                assertKeyHolder(holder);
+                // By tableShardValue
+                holder = createKeyHolder();
+                res = dao.insert(hints.clone().setTableShardValue(i), holder, entities);
+                assertResEquals(3, res);
+                Assert.assertEquals((i + 1) + j++ * 3, getCount(shardId, i));
+                assertKeyHolder(holder);
+                 
+                // By shardColValue
+                holder = createKeyHolder();
+                res = dao.insert(hints.clone().setShardColValue("table", i), holder, entities);
+                assertResEquals(3, res);
+                Assert.assertEquals((i + 1) + j++ * 3, getCount(shardId, i));
+                assertKeyHolder(holder);
+                 
+                // By shardColValue
+                holder = createKeyHolder();
+                res = dao.insert(hints.clone().setShardColValue("tableIndex", i), holder, entities);
+                assertResEquals(3, res);
+                Assert.assertEquals((i + 1) + j++ * 3, getCount(shardId, i));
+                assertKeyHolder(holder);
+                 
+                // By fields same shard
+                holder = createKeyHolder();
+                entities.get(0).setTableIndex(i);
+                entities.get(1).setTableIndex(i);
+                entities.get(2).setTableIndex(i);
+                res = dao.insert(hints.clone(), holder, entities);
+                assertResEquals(3, res);
+                Assert.assertEquals((i + 1) + j++ * 3, getCount(shardId, i));
+                assertKeyHolder(holder);
+            }
+             
+            deleteAllShards(shardId);
+             
+            // By fields not same shard
+            holder = createKeyHolder();
+            entities.get(0).setTableIndex(0);
+            entities.get(1).setTableIndex(1);
+            entities.get(2).setTableIndex(2);
+            res = dao.insert(hints.clone(), holder, entities);
+            Assert.assertEquals(1, getCount(shardId, 0));
+            Assert.assertEquals(1, getCount(shardId, 1));
+            Assert.assertEquals(1, getCount(shardId, 2));
+            assertResEquals(3, res);
+            assertKeyHolder(holder);
+        }
+
+## 跨shard的批量操作
+DalTableDao里面的下面操作支持shard的批量操作
+1. combinedInsert
+2. batchInsert
+3. batchDelete
+
+例如
+
+        @Test
+        public void testCrossShardBatchInsert() {
+            try {
+                deleteAllShardsByDbTable(dao, mod, tableMod);
+                 
+                ClientTestModel[] pList = new ClientTestModel[mod * (1 + tableMod)*tableMod/2];
+                int x = 0;
+                for(int i = 0; i < mod; i++) {
+                    for(int j = 0; j < tableMod; j++) {
+                        for(int k = 0; k < j + 1; k ++) {
+                            ClientTestModel p = new ClientTestModel();
+                         
+                            p = new ClientTestModel();
+                            p.setId(1 + k);
+                            p.setAddress("aaa");
+                            p.setDbIndex(i);
+                            p.setTableIndex(j);
+                             
+                            pList[x++] = p;
+                        }
+                    }
+                }
+                 
+                dao.batchInsert(new DalHints(), pList);
+                for(int i = 0; i < mod; i++) {
+                    for(int j = 0; j < tableMod; j++) {
+                        Assert.assertEquals(j + 1, getCount(i, j));
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                Assert.fail();
+            }
+        }
