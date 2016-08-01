@@ -53,6 +53,11 @@ DB操作超时时间，单位秒
 或者
 
 `hints.set(DalHintEnum.masterOnly);`
+# continueOnError
+当对多个entity进行CUD操作的时候，决定是否在某个更新出错的时候继续对剩下的entity进行操作
+
+`hints = new DalHints(DalHintEnum.continueOnError);`
+`int count = dao.insert(hints, pList);`
 
 # shardColValues
 用于分库分表判断的 Map<String, Integer>。key为column name；value 为具体的值。当Dal.config里面配置的Sharding strategy是ShardColModShardStrategy时起作用。
