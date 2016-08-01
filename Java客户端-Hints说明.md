@@ -34,20 +34,25 @@ DB操作超时时间，单位秒
 
 `hints.set(DalHintEnum.fetchSize, 1000);`
 # skipResultsProcessing
-针对调用存储过程的参数设置。如果设置了，则不处理存储过程内部产生的结果集和影响行数。这个参数不影响返回的out参数的获得
+针对调用存储过程的参数设置。如果设置了，则不处理存储过程内部产生的结果集和影响行数。这个参数不影响返回的out参数的获得。
 
-`
-DalHints hints = new DalHints();
-hints.set(DalHintEnum.skipResultsProcessing);
-parameters = new StatementParameters();
-parameters.set("userId", Types.INTEGER, testId);
-parameters.registerOut("pName", Types.VARCHAR);
- 
-DalRowMapperExtractor<Map<String, Object>> extractor = new DalRowMapperExtractor<Map<String, Object>>(new DalColumnMapRowMapper());
-parameters.add(StatementParameter.newBuilder().setResultsParameter(true).setResultSetExtractor(extractor).setName("result").build());
-parameters.add(StatementParameter.newBuilder().setResultsParameter(true).setName("count").build());
-client.call("call getPersonById(?, ?)", parameters, hints);
-`
+`hints.set(DalHintEnum.skipResultsProcessing);`
+# maxRows
+设置resultset最多只返回的行数
+
+`hints.set(DalHintEnum.maxRows, 3000);`
+# sensitive
+定义当前执行的SQL是否属于敏感语句。如果设置，在记录log的时候会把SQL替换为"*". 如果需要设置参数的敏感性，需要调用StatementParameters.setSensitive()方法族，设置后，参数在log里面也会被替换为“*”。注意敏感设置和加密是两个不同的概念，可以即敏感又加密。
+
+`hints.set(DalHintEnum.sensitive);`
+# masterOnly
+指定操作必须使用master数据库。一般来说，CUD操作走master，但R走slave，如果希望R也走matsre，可以使用这个hint
+
+`hints.masterOnly()`
+
+或者
+
+`hints.set(DalHintEnum.masterOnly);`
 
 # shardColValues
 用于分库分表判断的 Map<String, Integer>。key为column name；value 为具体的值。当Dal.config里面配置的Sharding strategy是ShardColModShardStrategy时起作用。
