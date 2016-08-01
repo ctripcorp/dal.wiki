@@ -44,17 +44,62 @@
 # **创建 Project**
 ![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_add_project.png)
 * 在创建DAO之前，必须先创建一个Project，一个Project可以看作是对一个实际开发项目的对应。
-* 在左侧菜单中选择一个DAL Team，点击上方的“添加”来添加一个Project。
+* 选择“代码生成器”，在左侧菜单中选择一个DAL Team，点击上方的“添加”来添加一个Project。
 
 ![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_add_project_dialog.png)
 * 项目名称：显示在左侧DAL Team下的项目。
 * 命名空间：在.Net中为Namespace，在Java中为Package。
-* Dal.config Name:默认可以填写Dal.config，也可指定为其他名称。
+* Dal.config Name：默认可以填写Dal.config，也可指定为其他名称。
+
+# **创建DAO**
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_dao.png)
+* 选择“代码生成器”，点击“添加DAO”。
 
 # **创建标准DAO**
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_standard.png)
+* 选择先前创建的逻辑数据库，即DatabaseSet。
+* DAO代码生成方式选择“标准DAO”。
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_standard_step2.png)
+* 选择一张或多张要生成DAO的表或视图。
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_standard_step3.png)
+* 勾选要生成的API，默认全选。
+* 下一步完成标准DAO的创建。
 
 # **创建构建DAO**
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_build.png)
+* 选择先前创建的逻辑数据库，即DatabaseSet。
+* DAO代码生成方式选择“构建SQL”。
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_build_step2.png)
+* 选择要生成代码的表，操作类型可以选择CRUD，填入方法名。
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_build_step3.png)
+* 依次添加要构建的Where条件字段和运算符。
+* 使用分页方法时，必须选择Order by的字段。
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_build_step4.png)
+* 设置参数信息，按需勾选Hints。
 
 # **创建自定义DAO**
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_custom.png)
+* 选择先前创建的逻辑数据库，即DatabaseSet。
+* DAO代码生成方式选择“自定义SQL”。
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_custom_step2.png)
+* 操作类型分为“查询”和“增删改”。
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_custom_step3.png)
+* DAO类名：生成代码的类名。
+* 实体类名：ORM的实体名称，实体字段根据自定义SQL自动映射。
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_custom_step4.png)
+* 按需勾选Hints。
+
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_create_custom_step5.png)
+* 设置参数信息。
 
 # **生成代码**
+![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_generate_code.png)
+* 选择“代码生成器”，点击“生成代码”。
