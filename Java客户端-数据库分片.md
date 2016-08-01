@@ -6,11 +6,6 @@
 
 # 配置指南
 示例配置
-> <dal name="dal.prize.test">
->   <databaseSets>
->     <databaseSet name="manytypes" provider="sqlProvider">
->         <add name="HotelPubDB" databaseType="Master" sharding="0" connectionString="HotelPubDB"/>
->     </databaseSet>
 
 >     <databaseSet name="HA_Test" provider="mySqlProvider" shardingStrategy="">
 >         <add  name="dao_test_M" databaseType="Master" sharding="" connectionString="dao_test"/>
@@ -39,8 +34,6 @@
 >       <add  name="dao_test_sqlsvr_dbShard_0" databaseType="Master" sharding="0" connectionString="SimpleShard_0"/>
 >       <add  name="dao_test_sqlsvr_dbShard_1" databaseType="Master" sharding="1" connectionString="SimpleShard_1"/>
 >     </databaseSet>
->   </databaseSets>
-> </dal>
 
 # 预定义的分片策略
 SimpleShardHintStrategy
