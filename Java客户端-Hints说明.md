@@ -149,12 +149,18 @@ DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
 指定用于shard判断的参数名称
 
 `List<Integer> inParam = new ArrayList<>();`
+
 `inParam.add(0);`
+
 `inParam.add(1);`
+
 `parameters.setInParameter(1, "type", Types.INTEGER, inParam);`
-`new DalQueryDao(DATABASE_NAME).query(
-            builder, parameters, 
-            hints.shardBy("type"));`
+
+`new DalQueryDao(DATABASE_NAME).query(`
+
+`            builder, parameters, `
+
+`            hints.shardBy("type"));`
 # 其他
 ## forceAutoCommit
 Note. This hint is actually useless, there is no use case that we need to use it.
