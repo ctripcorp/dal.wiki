@@ -1,5 +1,10 @@
 # 简介
-本文主要说明dal的分片使用方式
+本文主要说明dal的分片使用方式。包括
+
+1. 如何配置shard策略
+1. 如何在操作做那个使用shard
+2. 基于SQL的跨shard操作
+3. 基于单表的跨shard操作
 
 # 注意
 如无特别说明，所有的字段，表名等字符相关信息全部是大小写敏感的
@@ -453,7 +458,7 @@ DalTableDao里面的下面操作支持shard的批量操作
         }
 
 
-## 基于SQL的跨shard操作
+# 基于SQL的跨shard操作
 
 基于SQL的跨shard操作是指同一条语句在多个shard上执行。达到这样的效果，只需调用一次API即可。对该功能的支持是通过DalHints来实现的，没有新添加API。本功能的支持也是在DAO层面通过DalRequestExecutor实现，不涉及到DalClient改动。该功能只针对传入语句的API，例如delete和update操作（insert可以利用update API来完成），对传入pojo或pojo list的没效果。
 ### 注意
@@ -670,8 +675,42 @@ hints.inAllShards();
         assertEquals(0, dao.query(whereClause, parameters, new DalHints().inShards(shards)).size());
     }
 
+## Shard by support
+
+Dal支持按照指定shardBy参数来优化包含IN的语句。Dal会把IN里面的参数按照各自属于的shard划分为几份，然后在需要的shard上执行SQL，参数只包括那个shard对应的参数集合
+
+For more detail, please refer to DalTableDao and DalQueryDao enhancement
+
+    /*
+     * Indicate name of the parameter that will partition shards for the request. 
+     */
+    shardBy,
+
+示例代码
+
+    private List<Short> queryListForInParamBuilder(DalHints hints) throws SQLException {
+        StatementParameters parameters = new StatementParameters();
+         
+        List<Integer> inParam = new ArrayList<>();
+        inParam.add(0);
+        inParam.add(1);
+        inParam.add(2);
+        inParam.add(3);
+        inParam.add(4);
+         
+        parameters.setInParameter(1, "type", Types.INTEGER, inParam);
+        FreeSelectSqlBuilder<List<Short>> builder = new FreeSelectSqlBuilder<>(dbCategory);
+        builder.setTemplate(sqlInParam);
+        builder.mapWith(new ShortRowMapper());
+        return new DalQueryDao(DATABASE_NAME).query(
+                builder, parameters, 
+                hints.shardBy("type"));
+    }
+    
 ## 跨shard操作的并发控制
 
 可以通过DalHints来控制，缺省都是并行操作，可以通过设置为sequentialExecute来指定为顺序操作。
 
     hints.inAllShards().sequentialExecute().asyncExecution(), 
+
+# 基于单表的跨shard操作
