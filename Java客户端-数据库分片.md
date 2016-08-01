@@ -9,9 +9,8 @@
 > <dal name="dal.prize.test">
 >   <databaseSets>
 >     <databaseSet name="manytypes" provider="sqlProvider">
->         <add name="HotelPubDB" databaseType="Master" sharding="0" connectionString="HotelPubDB"/>   
+>         <add name="HotelPubDB" databaseType="Master" sharding="0" connectionString="HotelPubDB"/>
 >     </databaseSet>
-
 
 >     <databaseSet name="HA_Test" provider="mySqlProvider" shardingStrategy="">
 >         <add  name="dao_test_M" databaseType="Master" sharding="" connectionString="dao_test"/>
@@ -49,9 +48,7 @@ SimpleShardHintStrategy
 通过用户直接指定shard id的方式来通知系统具体使用那个shard。可以指定shard的方式是按照DB还是Table。
 
 参数说明
-shardByDb	是否按照DB shard	shardByDb=true
-shardByTable	是否按照Table shard	shardByTable=true
-shardedTables	按照Table shard的表名列表	shardedTables=dal_client_test
-separator	Table名和shard Id之间的分割符	
-
-separator=_
+1. shardByDb。是否按照DB shard。例如 shardByDb=true
+1. shardByTable。是否按照Table shard。例如 shardByTable=true
+1. shardedTables。按照Table shard的表名列表。例如 shardedTables=dal_client_test
+1. separator。Table名和shard Id之间的分割符。例如separator=_
