@@ -134,6 +134,6 @@ dal client通过一些辅助类完成工作，其中某些对结果集处理类�
     public <T> T doInConnection(ConnectionAction<T> action, DalHints hints)
 
 ## ConnectionAction
-ConnectionAction类似C# 的SqlTable，但简单的多，实现全部在DalDirectClient里面
+ConnectionAction封装了所有需要的参数和逻辑，实现全部在DalDirectClient里面
 
     public abstract T execute() throws Exception;
