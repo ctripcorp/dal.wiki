@@ -160,3 +160,113 @@ MultipleSqlBuilder提供多个重载方法方便构建MultipleSqlBuilder
        }
 
 # 异步操作
+目前DalTableDao和DalQueryDao里面的所有API都已支持异步操作。对异步的支持是通过DalHints来实现的，没有新添加API。对异步的支持是由内部的DalRequestExecutor来实现，在DAO这层发生，不涉及到DalClient的改动。
+
+目前对异步的支持有两种形式：异步返回执行结果和异步调用回调接口。无论是那种形式都判定为异步操作。
+
+## 异步返回结果
+
+在调用任何DAO的API之前设置DalHints为异步执行模式，则执行的结果会放到hints里面，原方法返回null或0。应用在调用结束后取得Future即可。
+
+    DalHints().asyncExecution()
+
+代码示例如下
+
+    @Test
+    public void testQueryByPkAsync() throws SQLException {
+        ClientTestModel model = null;
+        DalHints hints;
+        for(int i = 0; i < mod; i++) {
+            // By shard
+            hints = new DalHints().asyncExecution();
+            if(i%2 == 0)
+                model = dao.queryByPk(1, hints.inShard(String.valueOf(i)));
+            else
+                model = dao.queryByPk(1, hints.inShard(i));
+             
+            assertNull(model);
+            model = getModel(hints);
+            assertEquals(1, model.getId().intValue());
+            assertEquals(i, model.getTableIndex().intValue());
+    ===
+    private ClientTestModel getModel(DalHints hints) throws SQLException {
+        try {
+            return (ClientTestModel)hints.getAsyncResult().get();
+        } catch (Exception e) {
+            throw new SQLException(e);
+        }
+    }
+
+## 异步回调
+
+在调用任何DAO的API之前设置DalHints为异步回调模式， 传入回调接口，系统会根据执行情况的正常与否，调用不同的API。
+注意
+
+就算是使用回调形式，Dal还是会把异步执行的结果放到hints里面。以备查询的方便。应用如果用不到，可以简单忽略，无需处理。
+
+代码示例如下
+
+    public interface DalResultCallback {
+        <T> void onResult(T result);
+        void onError(Throwable e);
+    }
+
+    @Test
+    public void testQueryByPkCallback() throws SQLException {
+        ClientTestModel model = null;
+        DalHints hints;
+        TestQueryResultCallback callback;
+        for(int i = 0; i < mod; i++) {
+            // By shard
+            callback = new TestQueryResultCallback();
+            hints = new DalHints().callbackWith(callback);
+            if(i%2 == 0)
+                model = dao.queryByPk(1, hints.inShard(String.valueOf(i)));
+            else
+                model = dao.queryByPk(1, hints.inShard(i));
+             
+            assertNull(model);
+            model = callback.get();
+            assertEquals(1, model.getId().intValue());
+            assertEquals(i, model.getTableIndex().intValue());
+    ====
+    private class TestQueryResultCallback implements DalResultCallback {
+        private AtomicReference<ClientTestModel> model = new AtomicReference<>();
+         
+        @Override
+        public <T> void onResult(T result) {
+            model.set((ClientTestModel)result);
+        }
+         
+        public ClientTestModel get() {
+            while(model.get() == null)
+                try {
+                    Thread.sleep(1);
+                } catch (Exception e) {
+                    return null;
+                }
+            return model.get();
+        }
+        @Override
+        public void onError(Throwable e) {
+            // TODO Auto-generated method stub
+             
+        }
+    }
+
+### 帮助类
+
+为方便测试，Dal提供了回调接口的缺省实现DefaultResultCallback，可在com.ctrip.platform.dal.dao.helper找到。API如下
+
+com.ctrip.platform.dal.dao.helper.DefaultResultCallback
+ 
+    onResult(T)
+    onError(Throwable)
+    waitForDone()//等待调用结束
+    waitForDone(int)//等待调用结束，可以设置timeout，单位为毫秒
+    isDone()//是否结束
+    isSuccess()//是否成功
+    getResult()//得到成功的结果
+    getError()//得到出错的异常
+    reset()//重置，可以再次利用
+
