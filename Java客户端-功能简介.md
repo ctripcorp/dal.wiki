@@ -69,9 +69,8 @@ KeyHolder支持DAO层面的异步操作，如果异步调用DAO，对KeyHolder�
     assertEquals(3 + j++ * 3, getCountByDb(dao, i));
     assertKeyHolder(holder);
 
-# Sensitive Paramter and Field
-## Parameter Senstive
-
+# 敏感参数与字段处理
+## 敏感参数处理
 在code gen里面创建构建和自定义DAO的时候，可以指定参数是否为敏感。
 
 如果参数是敏感的，则用特殊的setSenstive方法来设置参数。否则用正常的set。
@@ -86,7 +85,7 @@ KeyHolder支持DAO层面的异步操作，如果异步调用DAO，对KeyHolder�
         return client.update(sql, parameters, hints);
     }
 
-## Field Senstive
+## 敏感字段处理
 在entity里面可以通过@Sensitive来指定字段是否为敏感。
 
     @Id
