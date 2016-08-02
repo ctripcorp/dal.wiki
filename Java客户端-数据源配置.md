@@ -7,38 +7,39 @@ datasource.xml可以放在项目的resource目录，运行时会去找jar包的�
 datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包含1到多个Datasource。每个Datasource包含与数据库连接会数据库连接池建立相关的属性
 
 例子
-	<Datasources>
-		<Datasource name="SimpleShard_1"
-	              testWhileIdle="true"
-	              testOnBorrow="false"
-	              testOnReturn="false"
-	              validationQuery="SELECT 1"
-	              validationInterval="30000"
-	              timeBetweenEvictionRunsMillis="30000"
-	              maxActive="100"
-	              minIdle="10"
-	              maxWait="10000"
-	              initialSize="10"
-	              removeAbandonedTimeout="60"
-	              removeAbandoned="true"
-	              logAbandoned="true"
-	              minEvictableIdleTimeMillis="30000"/>
-		<Datasource name="SimpleShard_0"
-	              testWhileIdle="true"
-	              testOnBorrow="false"
-	              testOnReturn="false"
-	              validationQuery="SELECT 1"
-	              validationInterval="30000"
-	              timeBetweenEvictionRunsMillis="30000"
-	              maxActive="100"
-	              minIdle="10"
-	              maxWait="10000"
-	              initialSize="10"
-	              removeAbandonedTimeout="60"
-	              removeAbandoned="true"
-	              logAbandoned="true"
-	              minEvictableIdleTimeMillis="30000"/>
-	</Datasources>
+
+    <Datasources>
+        <Datasource name="SimpleShard_1"
+        testWhileIdle="true"
+        testOnBorrow="false"
+        testOnReturn="false"
+        validationQuery="SELECT 1"
+        validationInterval="30000"
+        timeBetweenEvictionRunsMillis="30000"
+        maxActive="100"
+        minIdle="10"
+        maxWait="10000"
+        initialSize="10"
+        removeAbandonedTimeout="60"
+        removeAbandoned="true"
+        logAbandoned="true"
+        minEvictableIdleTimeMillis="30000"/>
+    <Datasource name="SimpleShard_0"
+        testWhileIdle="true"
+        testOnBorrow="false"
+        testOnReturn="false"
+        validationQuery="SELECT 1"
+        validationInterval="30000"
+        timeBetweenEvictionRunsMillis="30000"
+        maxActive="100"
+        minIdle="10"
+        maxWait="10000"
+        initialSize="10"
+        removeAbandonedTimeout="60"
+        removeAbandoned="true"
+        logAbandoned="true"
+        minEvictableIdleTimeMillis="30000"/>
+    </Datasources>
 
 # 缺省的连接池属性
 如果没找到相关的配置项，dal会使用内置的缺省值来初始化连接池。缺省值和code gen生成datasource.xml所使用的值大体相同
