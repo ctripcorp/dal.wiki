@@ -69,6 +69,23 @@ KeyHolder支持DAO层面的异步操作，如果异步调用DAO，对KeyHolder�
     assertEquals(3 + j++ * 3, getCountByDb(dao, i));
     assertKeyHolder(holder);
 
+# 插入自定义主键
+如果表的主键是自增长的字段，缺省的插入操作会把传入的主键去掉。可以通过设置hint来允许使用传入的主键
+
+`dao.insert(new DalHints().enableIdentityInsert(), daoPojo);`
+
+例子
+
+    for(int i = 1; i < 11; i++) {
+        PersonGen daoPojo = createPojo(i);
+        try {
+            dao.insert(new DalHints().enableIdentityInsert(), daoPojo);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+
 # 敏感参数与字段处理
 ## 敏感参数处理
 在code gen里面创建构建和自定义DAO的时候，可以指定参数是否为敏感。
