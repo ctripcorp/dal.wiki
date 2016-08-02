@@ -105,13 +105,15 @@ datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包
 ### Mysql连接超时报错处理
 
 Mysql 连接存在超时报错的现象。当连接池里面缓存的连接在超过Mysql服务器设置的wait_timeout的时间范围内没有任何数据库请求时，在下次请求的时候会报错。信息类似下面：
+
 Mysql error
+
          Log Name: Get connection
          Event: 2011
          Message: Connectiing to FNCwalletAccountshardDB database failed.
-  
-  
-  
+           
+           
+           
          ********** Exception Info **********
          com.mysql.jdbc.exceptions.jdbc4.CommunicationsException: The last packet successfully received from the server was 39,454,778 milliseconds ago.  The last packet sent successfully to the server was 39,454,779 milliseconds ago. is longer than the server configured value of 'wait_timeout'. You should consider either expiring and/or testing connection validity before use in your application, increasing the server configured values for client timeouts, or using the Connector/J connection property 'autoReconnect=true' to avoid this problem.
          at sun.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
