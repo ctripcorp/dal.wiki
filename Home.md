@@ -12,13 +12,13 @@ Ctrip DAL是携程框架部开发的数据库访问框架。该框架包括代�
 典型的应用程序分为如下几层
 
 1. Domain Logic Layer
-2. Domain Data Access Layer
+2. Domain Database Access Layer
 3. DAL Client
 
 ### Domain Logic Layer
 用户的应用逻辑层。通过调用下层的Domain Data Access Layer完成所有跟数据库相关的操作。Domain Logic Layer相关的代码由用户维护。
 
-### Domain Data Access Layer
+### Domain Database Access Layer
 一般是指通过DAL code generator生成的DAO。目前支持基于单表/视图/存储过程/自由查询/手工SQL的DAO生成。
 
 在无法满足要求的特殊情况下可以手写DAO。例如存在大量的通用操作，没必要为每个表生成单独的DAO。可以生成一个通用的DAO来满足其要求。以避免生成大量雷同的DAO类。降低维护成本和出错风险
