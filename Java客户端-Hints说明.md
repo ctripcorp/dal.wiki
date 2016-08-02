@@ -90,7 +90,6 @@ Connection.TRANSACTION_NONE
 
 `dao.insert(new DalHints().enableIdentityInsert(), daoPojo);`
 
-The default insert will still remove id if any, but if you specify the folliwing hint in hints when inserts DB, the id will be kept and used in the sql
 # asyncExecution
 在调用任何DAO的API之前设置DalHints为异步执行模式，则执行的结果会放到hints里面，原方法返回null或0。应用在调用结束后取得Future即可。
 `hints = new DalHints().asyncExecution();`
