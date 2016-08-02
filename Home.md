@@ -27,11 +27,11 @@ Ctrip DAL是携程框架部开发的数据库访问框架。该框架包括代�
 
 一般来说如果team的开发人员比较多，建议成立相对独立的DAL Team；如果人数比较少，可以明确责任人，成立虚拟的Dal Team。
 
-### DAL Java Client
+### DAL Client
 
-为实现通用的数据库访问层而提供的底层API和相关的辅助类。该API为其上的Domain Data Access Layer提供支持。该层包含所有数据库操作最底层的API和针对常用操作提供的的DAO帮助类。
+为实现通用的数据库访问层而提供的底层API和相关的辅助类。该API为其上的Domain Database Access Layer提供支持。该层包含所有数据库操作最底层的API和针对常用操作提供的的DAO帮助类。
 
-DAO帮助类目前包含支持单表和自由查询的DAO。同时由Code Generator生成的单表/查询相关的DAO会将相关的操作交给这些DAO帮助类去处理。这样做可以避免在Domain Data Access Layer生成大量的重复代码，并且保证质量。
+DAO帮助类目前包含支持单表和自由查询的DAO。同时由Code Generator生成的单表/查询相关的DAO会将相关的操作交给这些DAO帮助类去处理。这样做可以避免在Domain Database Access Layer生成大量的重复代码，并且保证质量。
 
 DAL Client由DAL Core Team维护。DAL Core Team负责维护Code generator，DAL Helper DAO，DAL Core API等cross team的工具。
 
