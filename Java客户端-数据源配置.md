@@ -65,6 +65,7 @@ datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包
 
 # 连接串属性
 可以通过connectionProperties配置额外的连接串属性
+
 [Sql Server](https://msdn.microsoft.com/en-us/library/ms378988(v=sql.110).aspx)
 
 [MySQL](http://dev.mysql.com/doc/connector-j/en/connector-j-reference-configuration-properties.html)
@@ -76,6 +77,8 @@ datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包
     "sendTimeAsDateTime=false;sendStringParametersAsUnicode=false"
 
 # 缺省隔离级别
+数据库连接池缺省建立的连接按照数据库的不同会有不同的缺省事务隔离级别
+
 Mysql是TRANSACTION_REPEATABLE_READ
 
     A constant indicating that dirty reads and non-repeatable reads are prevented; phantom
