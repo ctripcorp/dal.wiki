@@ -1,7 +1,28 @@
 # 简介
-# DAL Java High Level Design
+本文简要介绍dal client的设计。包括关键对象和原理说明。
 
-# DalClient
+# 顶层设计
+dal client对外通过DalTableDao和DalQueryDao提供服务。用户通过code gen生成的代码会使用这两个类和相关的辅助类来完成数据库操作。
+
+* DalTableDao主要为标准DAO和构建Sql的DAO服务。主要满足针对单表的操作
+* DalQueryDao主要为自定义Sql的DAO服务。可以满足复杂sql或多表联合sql
+
+DalTableDao和DalQueryDao会把所有的数据库操作请求打包为DalRequest并调用DalRequestExecutor来完成工作
+
+DalRequestExecutor会把任务分配给各种DaoTask，而DaoTask会调用dal底层的DalClient来完成工作。
+
+![High level design](https://github.com/ctripcorp/dal/blob/master/doc/java_client_highlevel_design.png)
+
+# DalRequestExecutor设计
+DalRequestExecutor会依据传入的DalRequest完成判断shard，同步/异步执行，数据分割合并的工作。
+
+![Executor design](https://github.com/ctripcorp/dal/blob/master/doc/java_client_executor_design.png)
+
+处理流程
+![Executor sequence](https://github.com/ctripcorp/dal/blob/master/doc/java_client_executor_sequence.png)
+
+# 主要类说明
+## DalClient
 
 所有数据库操作的最终入口。规定了查询，更新，批处理和存储过程接口。具有直连和非直连两种实现。
 
@@ -15,7 +36,7 @@ Package: com.ctrip.platform.dal.dao
 * Command模式。保证对事务的处理。包括单个command：所有在同一个事务的逻辑代码；command列表：对逻辑的划分，列表中的command共享同一个事务
 * 存储过程。包括单个语句和批量处理
 
-# DalTableDao
+## DalTableDao
 DAO帮助类。在DalClient的基础上，针对Table，对所有的数据访问操作进行了封装
 
 Package: com.ctrip.platform.dal.dao
@@ -29,7 +50,7 @@ Package: com.ctrip.platform.dal.dao
 * 删除记录
 * 更新记录。包括按照条件删除和按照语句更新
 
-# DalQueryDao
+## DalQueryDao
 DAO帮助类。在DalClient的基础上，针对Query操作进行封装，方便调用。
 
 Package: com.ctrip.platform.dal.dao
