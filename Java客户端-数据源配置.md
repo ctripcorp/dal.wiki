@@ -60,8 +60,68 @@ datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包
     minEvictableIdleTimeMillis = 30000;
 
 [数据库连接池参数详细说明请参考](https://tomcat.apache.org/tomcat-7.0-doc/jdbc-pool.html)
-常用选项
+## 常用选项
     removeAbandonedTimeout：超时设置，单位秒
+
+## 推荐配置
+### Sqlserver
+
+我们实践下来，Sqlserver不太耐受测试连接的请求，请修改每个datasource内部的"testWhileIdle"选项改为"false"。
+
+如果应用空闲和繁忙时对数据库的访问频率相差巨大，建议修改下面3个配置项的值
+
+    minIdle="1"。连接池里面空闲连接的最小个数
+    initialSize="1"。连接池里面初始连接的最小个数
+    timeBetweenEvictionRunsMillis="5000"。回收线程的运行间隔（毫秒）
+
+如果存在超过8小时都没有请求发生的事情，建议把最小值改为0：
+
+    minIdle="0"。连接池里面空闲连接的最小个数
+
+同时检查并请保证下面两个选项也为false
+
+    testOnBorrow="false"
+    testOnReturn="false"
+
+### Mysql
+
+如果应用空闲和繁忙时对数据库的访问频率相差巨大，建议修改下面3个配置项的值
+
+    minIdle="1"。连接池里面空闲连接的最小个数
+    initialSize="1"。连接池里面初始连接的最小个数
+    timeBetweenEvictionRunsMillis="5000"。回收线程的运行间隔（毫秒）
+    testWhileIdle="true"。空闲时检测链接是否有效
+    validationInterval="1800000"。最大链接测试间隔，单位为毫秒，目前值为半小时
+
+如果存在超过8小时都没有请求发生的事情，建议把最小值改为0：
+
+    minIdle="0"。连接池里面空闲连接的最小个数
+
+同时检查并请保证下面两个选项也为false
+
+    testOnBorrow="false"
+    testOnReturn="false"
+
+### Mysql连接超时报错处理
+
+Mysql 连接存在超时报错的现象。当连接池里面缓存的连接在超过Mysql服务器设置的wait_timeout的时间范围内没有任何数据库请求时，在下次请求的时候会报错。信息类似下面：
+Mysql error
+         Log Name: Get connection
+         Event: 2011
+         Message: Connectiing to FNCwalletAccountshardDB database failed.
+  
+  
+  
+         ********** Exception Info **********
+         com.mysql.jdbc.exceptions.jdbc4.CommunicationsException: The last packet successfully received from the server was 39,454,778 milliseconds ago.  The last packet sent successfully to the server was 39,454,779 milliseconds ago. is longer than the server configured value of 'wait_timeout'. You should consider either expiring and/or testing connection validity before use in your application, increasing the server configured values for client timeouts, or using the Connector/J connection property 'autoReconnect=true' to avoid this problem.
+         at sun.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+         at sun.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:57)
+         at sun.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+         at java.lang.reflect.Constructor.newInstance(Constructor.java:526)
+         at com.mysql.jdbc.Util.handleNewInstance(Util.java:404)
+         at com.mysql.jdbc.SQLError.createCommunicationsException(SQLError.java:981)
+
+原因是minIdle>0并且testWhileIdle=“false”或validationInterval<wait_timeout。请按照上面的说明配置
 
 # 连接串属性
 可以通过connectionProperties配置额外的连接串属性
