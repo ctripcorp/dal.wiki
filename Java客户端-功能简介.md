@@ -3,7 +3,7 @@ dal客户端也称dal client或client。是实现数据库访问的api层。主�
 
 本文主要介绍一些常用的功能如何通过dal client完成
 
-# Auto Incremental Primary Key
+# 获得自增主键
 ## Keyholder usage
 如果数据库支持自增长id，那么在插入包含自增长id的表的时候，DAL会过滤掉原有的id，并在KeyHolder里面返回生产的id。
 
@@ -159,3 +159,4 @@ MultipleSqlBuilder提供多个重载方法方便构建MultipleSqlBuilder
               return dao.query(builder, hints.inAllShards());
        }
 
+# 异步操作
