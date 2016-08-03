@@ -24,7 +24,7 @@ dal.xml是DAL的核心配置文件，包括两大部分内容。
 	 	    </databaseSet>
 	 	</databaseSets>
 	 	<LogListener enabled="true">
-	 		<logger>com.ctrip.platform.dal.sql.logging.CtripDalLogger</logger>
+	 		<logger>com.ctrip.platform.dal.YourDalLogger</logger>
 	         <settings>
 	 			<encrypt>false</encrypt>
 	 			<simplified>true</simplified>
@@ -37,7 +37,7 @@ dal.xml是DAL的核心配置文件，包括两大部分内容。
 	 		</settings>
 	 	</ConnectionLocator>
 	 	<TaskFactory>
-	 		<factory>com.ctrip.platform.dal.dao.CtripTaskFactory</factory>
+	 		<factory>com.ctrip.platform.dal.dao.YourTaskFactory</factory>
 	 	</TaskFactory>
 	 </dal>
 
@@ -84,7 +84,7 @@ log相关配置在<logListener>部分，如果没有logListener部分，DAL将�
 通过<logger>元素指定。如果没指定则使用缺省实现：
 
 ### 缺省实现
-com.ctrip.platform.dal.dao.clien.DefaultLogger。该logger通过log4j打印log，同时支持所有CtripDalLogger支持的选项。
+com.ctrip.platform.dal.dao.clien.DefaultLogger。该logger通过log4j打印log，同时支持额外选项
 
 ### NULL实现
 
@@ -97,7 +97,7 @@ com.ctrip.platform.dal.dao.clien.NullLogger。实现logger的接口，但什么�
 示例
 
     <LogListener enabled="true">
-        <logger>com.ctrip.platform.dal.sql.logging.CtripDalLogger</logger>
+        <logger>com.ctrip.platform.dal.YourDalLogger</logger>
         <settings>
           <encrypt>false</encrypt>
           <simplified>true</simplified>
@@ -113,7 +113,7 @@ DalTableDao内部使用一套通用框架来处理其API上的请求。该框架
 并且支持在settings里面配置异步操作的最大线程数目：maxPoolSize。系统默认值是50
 
     <TaskFactory>
-        <factory>com.ctrip.platform.dal.dao.CtripTaskFactory</factory>
+        <factory>com.ctrip.platform.dal.dao.YourTaskFactory</factory>
         <settings>
            <maxPoolSize>100</maxPoolSize>
         </settings>
