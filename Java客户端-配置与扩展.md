@@ -33,7 +33,7 @@ dal.xml是DAL的核心配置文件，包括两大部分内容。
 	 	<ConnectionLocator>
 	 		<settings>
 	 		 <serviceAddress></serviceAddress>
-	 <dataSourceConfigureProvider>com.ctrip.datasource.titan.TitanProvider</dataSourceConfigureProvider>
+	 	 <dataSourceConfigureProvider>com.ctrip.datasource.titan.TitanProvider</dataSourceConfigureProvider>
 	 		</settings>
 	 	</ConnectionLocator>
 	 	<TaskFactory>
