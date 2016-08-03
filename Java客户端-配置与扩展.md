@@ -33,7 +33,7 @@ dal.xml是DAL的核心配置文件，包括两大部分内容。
 	 	<ConnectionLocator>
 	 		<settings>
 	 		 <serviceAddress></serviceAddress>
-	 		 <dataSourceConfigureProvider>com.ctrip.datasource.titan.TitanProvider</dataSourceConfigureProvider>
+	 		 <dataSourceConfigureProvider>com.ctrip.datasource.YourProvider</dataSourceConfigureProvider>
 	 		</settings>
 	 	</ConnectionLocator>
 	 	<TaskFactory>
@@ -78,16 +78,14 @@ DAL可以定制的组件为：
 
 ## Log配置
 
-log相关配置在<logListener>部分，如果没有logListener部分，DAL将不作任何log相关工作，其他功能照常。
+log相关配置在<logListener>部分，如果没有logListener部分，DAL将使用缺省的logger
 ### logger的实现类
 
-通过<logger>元素指定。如果没指定则使用缺省实现。说明见下文。
-### 携程的特定实现
+通过<logger>元素指定。如果没指定则使用缺省实现：
 
-com.ctrip.platform.dal.sql.logging.CtripDalLogger。这个在code gen里面会自动生成出来，无需修改。该类内置了CLOG， CAT， MATRIX， TRACE相关的携程特定逻辑。
 ### 缺省实现
-
 com.ctrip.platform.dal.dao.clien.DefaultLogger。该logger通过log4j打印log，同时支持所有CtripDalLogger支持的选项。
+
 ### NULL实现
 
 com.ctrip.platform.dal.dao.clien.NullLogger。实现logger的接口，但什么也不干。如果不希望打任何log， 可以配置<logger>为该类。
@@ -131,9 +129,11 @@ DalTableDao内部使用一套通用框架来处理其API上的请求。该框架
 
 该类支持配置dataSourceConfigureProvider。连接串解析器，缺省值为DefaultDataSourceConfigureProvider
 
+配置示例
+
     <ConnectionLocator>
         <settings>
-         <dataSourceConfigureProvider>com.ctrip.datasource.titan.TitanProvider</dataSourceConfigureProvider>
+         <dataSourceConfigureProvider>com.ctrip.datasource.YourProvider</dataSourceConfigureProvider>
         </settings>
     </ConnectionLocator>
 
