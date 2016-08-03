@@ -2,8 +2,8 @@
 
 dal.xml是DAL的核心配置文件，包括两大部分内容。
 
-1. 逻辑数据库和物理数据库如何映射的配置文件。
-2. DAL组件配置
+1. 逻辑数据库和物理数据库如何映射的配置文件。元素databaseSets
+2. DAL组件配置。元素LogListener，ConnectionLocator，TaskFactory
 
 配置示例
 
@@ -33,7 +33,7 @@ dal.xml是DAL的核心配置文件，包括两大部分内容。
 	 	<ConnectionLocator>
 	 		<settings>
 	 		 <serviceAddress></serviceAddress>
-	 	 	<dataSourceConfigureProvider>com.ctrip.datasource.titan.TitanProvider</dataSourceConfigureProvider>
+	 		 <dataSourceConfigureProvider>com.ctrip.datasource.titan.TitanProvider</dataSourceConfigureProvider>
 	 		</settings>
 	 	</ConnectionLocator>
 	 	<TaskFactory>
@@ -42,10 +42,26 @@ dal.xml是DAL的核心配置文件，包括两大部分内容。
 	 </dal>
 
 # 逻辑数据库和物理数据库映射
+dal通过逻辑数据库和物理数据库的映射来完成数据库shard。一个dal.xml可以包括多个逻辑数据库的定义，放在databaseSets里面。
+一个逻辑数据库包括多个物理数据库并且定义sharding的策略。用databaseSet代表：
 
+1. name：逻辑数据库的名字。dal所有的操作都是依据逻辑数据库进行
+2. provider：定义逻辑数据库的提供者是那种类型的数据库，目前支持mysql和sqlserver
+3. shardingStrategy：指定分片的策略。具体如何定义请参考数据库分片的wiki
+
+databaseSet包含一个或多个add元素，每个代表一个物理数据库，属性说明如下：
+
+1. name：物理数据库的代号
+2. databaseType：Master/Slave
+3. sharding：数据库分片id
+4. connectionString：物理数据库的id，用于在datasource.xml里面查找
 
 # dal.xml和datasource.xml的关系
+dal.xml主要完成把逻辑数据库和物理数据库之间的映射，数据库分片的配置等工作。datasource.xml主要完成每个具体的物理数据库对应的链接属性，连接池属性的配置。这样做的好处是
 
+1. 使dal.xml仅包含逻辑映射和顶层组件配置，使内容尽可能简单和固定。
+2. 允许不同环境复用相同的dal.xml。只要给每个环境单独配datasource.xml，即可部署到不同环境，让环境的不同仅影响一个配置文件。
+3. 方便单独对映射或数据库连接池进行修改，避免修改大文件带来的风险。
 
 # DAL组件配置
 由于每个公司的实际情况各不相同，对监控或数据库配置可能有特殊要求，因此dal实现组件化设计，以实现组件的定制或扩展。
