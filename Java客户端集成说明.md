@@ -1,6 +1,97 @@
 # 简介
-xxx
+DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必要请不要通过调用DAL的API来试图编写自己的DAO。请先通过生成器创建DAO。目前代码生成器支持标准，构建和自定义DAO，可以满足所有需求。
+
+总体而言只要把生成的代码和配置拷贝到项目里面就可以了。
+
+生成DAO和配置文件后，请按照下面的步骤依次完成开发环境的构建。以下步骤针对的是第一次使用maven和DAL的同事。第1，4，6，7步为通用环境配置，只有第一次做才需要；第二步只有dal升级时才需要。
+1. 配置maven repository
+2. 添加DAL Client 依赖
+3. 复制配置文件
+4. 编译打包
+
+开发和部署中常见问题可以参考常见问题
+
+携程数据库规范
+
+[SQL SERVER使用规范](#)
+
+[MySQL使用规范](#)
+
+初次使用DAL可以先试运行下面提供的[demo project](#)以对一个完整的应用建立初步的认识。
+
+更多信息可以参考
+功能简介， Database Sharding支持，Transaction Support，DAL Java的设计。
+
+# 配置maven repository
+
+    TBD
+
+# 添加DAL Client 依赖
+
+    <dependency>
+        <groupId>com.ctrip.platform</groupId>
+        <artifactId>dal-client</artifactId>
+        <version>1.5.0</version>
+    </dependency>
+
+## 注意
+
+1. DAL已经包含了对稳定版本SqlServer和Mysql驱动jar的引用，请用户不要自行引用其他版本的驱动
+2. DAL使用tomcat-jdbc 7.0.52版本，请不要自己额外配置该依赖，以免发生冲突而产生问题
+
+# 复制配置文件
+将所有生成的dal.xml, datasource.xml copy到项目的resource目录。
+
+# Dal初始化
+## 懒加载
+Dal支持懒加载，可以在第一次调用dao的时候自动初始化系统。初始化会花时间校验配置，组装系统，初始化数据库连接池，所以可能会有些耗时。
+
+## 主动加载
+如果希望在应用启动的时候初始化，请单独调用DalClientFactory.initClientFactory()。
+
+## 预热连接池
+如果希望预热连接池，可以调用DalClientFactory.warmUpConnections()，该调用会主动调用DalClientFactory.initClientFactory()。所以无需再次单独调用
+
+如果是独立程序，可以按照上面的说明选择需要的初始化方式。
+
+## Web应用加载配置
+针对web应用，dal提供了缺省的servlet listener完成系统的初始化，校验配置项和初始化连接池。通过在Web.xml里面配置servlet listener可以避免额外写初始化代码。
+
+### 配置servlet listener
+
+    <listener>
+        <listener-class>com.ctrip.platform.dal.dao.helper.DalClientFactoryListener</listener-class>
+    </listener>
+
+### 自定义Dal.config位置
+
+如果dal.xml在应用的缺省classpath里面。无需任何配置。特殊情况下，如果dal.xml不在classpath，可以通过context-param在web.xml里面指定
+    <context-param>
+        <param-name>com.ctrip.platform.dal.dao.DalConfigPath</param-name>
+        <param-value>e:/Dal.config</param-value>
+    </context-param>
+
+### 预热连接池
+开启Dal Java Client Factory的warm up功能，预热所有连接。 不设或者设置成false表示不开启，连接池再实际产生数据库操作的时候懒加载
+
+    <context-param>
+        <param-name>com.ctrip.platform.dal.dao.DalWarmUp</param-name>
+        <param-value>true</param-value>
+    </context-param>
+
 # 安装客户端
 # 添加依赖
 # 额外配置
 # 注意事项
+
+
+
+框架代码使用规范
+
+1. 对于框架组件，不要调用组件中非公开的，未说明的组件的API。无论是直接还是反射， public或internal，凡未加以说明的一律避免调用
+2. 如果已经存在类似调用，请联系框架组件的PO，框架会支持业务一起改造
+3. 如果使用提供代码生成服务的框架组件，请不要自己写代码去调用组件的API。如果有需求，请首先咨询组件的PO看是否有现成的解决方案
+4. 如果确实有特殊需要希望访问某个内部的API，请向组件的PO明确提出需求，PO会将API公开并保持向后兼容，并明确的在文档里加以说明
+5. 如无必要，不要使用编程语言提供的不常用的语法糖，尽量保持代码的简单，明确，规范
+
+PO是Product Owner的缩写
