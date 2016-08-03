@@ -14,7 +14,7 @@ DalRequestExecutor会把任务分配给各种DaoTask，而DaoTask会调用dal底
 ![High level design](https://github.com/ctripcorp/dal/blob/master/doc/java_client_highlevel_design.png)
 
 # DalRequestExecutor设计
-DalRequestExecutor会依据传入的DalRequest完成判断shard，同步/异步执行，数据分割合并的工作。
+根据请求的特性分为不同类型的DalRequest。DalRequestExecutor会依据传入DalRequest完成通用的判断shard，同步/异步执行，数据分割合并的工作。DalRequest的设计类似template模式。DalRequestExecutor和DalRequest的关系类似状态机模式。
 
 ![Executor design](https://github.com/ctripcorp/dal/blob/master/doc/java_client_executor_design.png)
 
@@ -22,22 +22,8 @@ DalRequestExecutor会依据传入的DalRequest完成判断shard，同步/异步�
 ![Executor sequence](https://github.com/ctripcorp/dal/blob/master/doc/java_client_executor_sequence.png)
 
 # 主要类说明
-## DalClient
-
-所有数据库操作的最终入口。规定了查询，更新，批处理和存储过程接口。具有直连和非直连两种实现。
-
-Package: com.ctrip.platform.dal.dao
-
-支持常用的数据库操作。包括
-
-* 查询
-* 更新。增删改一类
-* 批处理。包括多条SQL语句和单SQL语句，多参数列表
-* Command模式。保证对事务的处理。包括单个command：所有在同一个事务的逻辑代码；command列表：对逻辑的划分，列表中的command共享同一个事务
-* 存储过程。包括单个语句和批量处理
-
 ## DalTableDao
-DAO帮助类。在DalClient的基础上，针对Table，对所有的数据访问操作进行了封装
+DAO帮助类。配合code gen生成的标准和构建DAO代码。主要针对单表操作，支持数据库和表级别的对所有的数据访问操作进行了封装
 
 Package: com.ctrip.platform.dal.dao
 
@@ -63,6 +49,20 @@ Package: com.ctrip.platform.dal.dao
 * 查第一个
 * 查开头几个
 * 查指定范围
+
+## DalClient
+
+所有数据库操作的最终入口。规定了查询，更新，批处理和存储过程接口。具有直连和非直连两种实现。
+
+Package: com.ctrip.platform.dal.dao
+
+支持常用的数据库操作。包括
+
+* 查询
+* 更新。增删改一类
+* 批处理。包括多条SQL语句和单SQL语句，多参数列表
+* Command模式。保证对事务的处理。包括单个command：所有在同一个事务的逻辑代码；command列表：对逻辑的划分，列表中的command共享同一个事务
+* 存储过程。包括单个语句和批量处理
 
 # 辅助类说明
 dal client通过一些辅助类完成工作，其中某些对结果集处理类的设计借鉴了JDBC Template的类似设计。
