@@ -1,24 +1,64 @@
 # 简介
 
-Dal.config是DAL的核心配置文件，包括两大部分内容。
+dal.xml是DAL的核心配置文件，包括两大部分内容。
 
 1. 逻辑数据库和物理数据库如何映射的配置文件。
 2. DAL组件配置
 
+配置示例
+
+	 <dal name="com.dal.test">
+	 	 <databaseSets>
+	 		<databaseSet name="SqlServerSimpleShard" provider="sqlProvider"
+	              shardingStrategy="class=com.ctrip.platform.dal.dao.strategy.ShardColModShardStrategy;columns=CityID,tableIndex;mod=2;">
+	             <add name="daltestS1db" databaseType="Master" sharding="1" connectionString="SimpleShard_1"/>   
+	             <add name="daltestS0db" databaseType="Master" sharding="0" connectionString="SimpleShard_0"/>   
+	 		</databaseSet>
+	 		<databaseSet name="MultiThreadingTest" provider="sqlProvider">
+	 			<add name="MultiThreadingTest" databaseType="Master" sharding="" connectionString="MultiThreadingTest"/>   
+	 		</databaseSet>
+	 	    <databaseSet name="MySqlSimpleShard" provider="mySqlProvider"
+        	shardingStrategy="class=com.ctrip.platform.dal.dao.strategy.ShardColModShardStrategy;columns=CountryID;mod=2;tableColumns=CityID;tableMod=4;separator=_;shardedTables=person">
+	 	    	<add name="dal_shard_0" databaseType="Master" sharding="0" connectionString="dal_shard_0"/>   
+	 	    	<add name="dal_shard_1" databaseType="Master" sharding="1" connectionString="dal_shard_1"/>   
+	 	    </databaseSet>
+	 	</databaseSets>
+	 	<LogListener enabled="true">
+	 		<logger>com.ctrip.platform.dal.sql.logging.CtripDalLogger</logger>
+	         <settings>
+	 			<encrypt>false</encrypt>
+	 			<simplified>true</simplified>
+	         </settings>
+	 	</LogListener>
+	 	<ConnectionLocator>
+	 		<settings>
+	 		 <serviceAddress></serviceAddress>
+	 <dataSourceConfigureProvider>com.ctrip.datasource.titan.TitanProvider</dataSourceConfigureProvider>
+	 		</settings>
+	 	</ConnectionLocator>
+	 	<TaskFactory>
+	 		<factory>com.ctrip.platform.dal.dao.CtripTaskFactory</factory>
+	 	</TaskFactory>
+	 </dal>
+
 # 逻辑数据库和物理数据库映射
 
-这方面请参考Dal的sharing support说明
+
+# dal.xml和datasource.xml的关系
+
 
 # DAL组件配置
-DAL通过一系列的组件来协调标准的和特殊的要求。DAL组件包括如下几个：
+由于每个公司的实际情况各不相同，对监控或数据库配置可能有特殊要求，因此dal实现组件化设计，以实现组件的定制或扩展。
+
+Dal已经提供了每个组件的缺省实现，如果没有特殊需求，code gen缺省生成的配置可以直接使用。无需更改。
+
+DAL可以定制的组件为：
 
 1. DalLogger。记录DAL运行时相关信息。
 2. DalTaskFactory。细化CUD操作对应的逻辑。
 3. DalConnectionLocator。按照实际数据库标识获得连接。
 
 每个组件的配置方式都类似。在Dal.config里面会有特定的节点和其对应。一般都是一个实现类名字加上其他配置信息。如果实现类名字未提供，系统会自动使用缺省实现。
-
-注意，code gen已经缺省生产正确的配置，请不要自己轻易改动，以免造成运行时错误。下面将分别介绍。
 
 ## Log配置
 
