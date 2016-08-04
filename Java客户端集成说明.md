@@ -24,7 +24,16 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 
 # 配置maven repository
 
-    TBD
+    <repositories>
+        <repository>
+            <id>dal</id>
+            <url>https://raw.github.com/ctripcorp/dal/mvn-repo/</url>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+            </snapshots>
+        </repository>
+    </repositories>
 
 # 添加DAL Client 依赖
 
@@ -79,19 +88,8 @@ Dal支持懒加载，可以在第一次调用dao的时候自动初始化系统�
         <param-value>true</param-value>
     </context-param>
 
-# 安装客户端
-# 添加依赖
-# 额外配置
 # 注意事项
 
-
-
-框架代码使用规范
-
-1. 对于框架组件，不要调用组件中非公开的，未说明的组件的API。无论是直接还是反射， public或internal，凡未加以说明的一律避免调用
-2. 如果已经存在类似调用，请联系框架组件的PO，框架会支持业务一起改造
-3. 如果使用提供代码生成服务的框架组件，请不要自己写代码去调用组件的API。如果有需求，请首先咨询组件的PO看是否有现成的解决方案
-4. 如果确实有特殊需要希望访问某个内部的API，请向组件的PO明确提出需求，PO会将API公开并保持向后兼容，并明确的在文档里加以说明
-5. 如无必要，不要使用编程语言提供的不常用的语法糖，尽量保持代码的简单，明确，规范
-
-PO是Product Owner的缩写
+1. 尽量使用code gen生成的代码
+2. 避免自己去写代码调用dal的api，就算比较清楚如何使用
+3. 这样做的原因是为了保证向后兼容和code gen与dal各种演化的灵活性
