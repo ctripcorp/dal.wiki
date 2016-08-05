@@ -5,8 +5,8 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 
 生成DAO和配置文件后，请按照下面的步骤依次完成开发环境的构建
 
-1. 配置maven repository
-2. 添加DAL Client 依赖
+1. 获取Dal Client
+2. 添加Dal Client 依赖
 3. 复制配置文件
 4. 编译打包
 5. 初始化
@@ -24,7 +24,13 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 更多信息可以参考
 功能简介， Database Sharding支持，Transaction Support，DAL Java的设计。
 
-# 配置maven repository
+# 获取Dal Client
+你可以通过如下3种方式获得Dal client
+1. 直接下载
+2. 手工安装
+3. 从原代码打包
+
+## 直接下载
 可以放在pom.xml，也可以放在settings.xml里面。如果不能下载下来，请注释掉settings.xml里面的proxy试试
 
     <repositories>
@@ -37,6 +43,14 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
             </snapshots>
         </repository>
     </repositories>
+
+## 手工安装
+从最新的dal client relase目录下载dal client对应的文件，手工安装到本地或公司的nexus仓库
+
+[1.5.0版本](https://github.com/ctripcorp/dal/tree/mvn-repo/com/ctrip/platform/dal-client/1.5.0)
+
+## 从源代码生成
+下载dal client的原代码，直接mvn install即可
 
 # 添加DAL Client 依赖
 
