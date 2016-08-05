@@ -1,15 +1,19 @@
 # 简介
 集中说明dal使用中常见的问题和解决方案
 
-## 使用BigDecimal字段报错　com.microsoft.sqlserver.jdbc.SQLServerException: Error converting data type nvarchar to decimal
-Use new bigDecimal("123.456") inetad of new bigDecimal(123.456)
+## 使用BigDecimal字段报错
 
-## SQL Server Driver使用 insert with keyHolder报错com.microsoft.sqlserver.jdbc.SQLServerException: 已生成用于更新的结果集
+  　com.microsoft.sqlserver.jdbc.SQLServerException: Error converting data type nvarchar to decimal
+
+构造函数使用字符串形式： new bigDecimal("123.456") inetad of new bigDecimal(123.456)
+
+## SQL Server Driver使用keyHolder报错
+
+    com.microsoft.sqlserver.jdbc.SQLServerException: 已生成用于更新的结果集
+
 这是微软的JDBC driver不支持这种方式。可以用不带KeyHolder的insert（hints， pojos）代替原来的方法
-
-## SQL Server上面，使用batch Update的方式调用SPA批量操作的时候报错java.sql.BatchUpdateException: 已生成用于更新的结果集。
-at com.microsoft.sqlserver.jdbc.SQLServerPreparedStatement.executeBatch(SQLServerPreparedStatement.java:1178)
 这是由于Sql Server的nocount配置为开启的，导致数据库不返回影响行数造成的。
+
 ## 如果SQL中有名字重复的字段，生成的代码有问题
 需要使用AS指定不同的名字
 
@@ -87,7 +91,9 @@ Replace into 根据KEY或一个UNIQUE索引来确定记录是否以及存在，�
  
 > The sendStringParametersAsUnicode property is only checked when sending a parameter value with CHAR, VARCHAR, or LONGVARCHARJDBC types. The new JDBC 4.0 national character methods, such as the setNString, setNCharacterStream,and setNClob methods ofSQLServerPreparedStatement and SQLServerCallableStatement classes, always send their parameter values to the server in Unicode regardless of the setting of this property. For optimal performance with the CHAR,VARCHAR, and LONGVARCHAR JDBC data types, an application should set the sendStringParametersAsUnicode property to "false" and use thesetString, setCharacterStream, and setClob non-national character methods of the SQLServerPreparedStatement andSQLServerCallableStatement classes. When the application sets thesendStringParametersAsUnicode property to "false" and uses a non-national character method to access Unicode data types on the server side (such as nchar, nvarchar and ntext), some data might be lost if the database collation does not support the characters in the String parameters passed by the non-national character method. Note that an application should use the setNString, setNCharacterStream, andsetNClob national character methods of the SQLServerPreparedStatementand SQLServerCallableStatement classes for the NCHAR, NVARCHAR, andLONGNVARCHAR JDBC data types.
 
-## 在MySql中查询包含Timestamp字段的数据时发生异常：java.sql.SQLException: Value '0000-00-00 00:00:00' can not be represented as java.sql.Timestamp
+## 在MySql中查询包含Timestamp字段的数据时发生异常
+    java.sql.SQLException: Value '0000-00-00 00:00:00' can not be represented as java.sql.Timestamp
+
 通过修改数据源配置文件datasource.xml中对应DB的option属性，追加zeroDateTimeBehavior=convertToNull即可解决此问题。
 
 ## 生成的DAO里面调用包含DigDecimal的操作报错？
