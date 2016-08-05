@@ -12,7 +12,7 @@ datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包
         <Datasource name="SimpleShard_1"
             userName="userName"
             password="password"
-            connectionUrl="jdbc:mysql://yours.company.com:1234/SimpleShard_1"
+            connectionUrl="jdbc:mysql://yourcompany.com:1234/SimpleShard_1"
             driverClassName="com.mysql.jdbc.Driver"
             testWhileIdle="true"
             testOnBorrow="false"
@@ -31,7 +31,7 @@ datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包
         <Datasource name="SimpleShard_0"
             userName="userName"
             password="password"
-            connectionUrl="jdbc:mysql://yours.company.com:1234/SimpleShard_0"
+            connectionUrl="jdbc:mysql://yourcompany.com:1234/SimpleShard_0"
             driverClassName="com.mysql.jdbc.Driver"
             testWhileIdle="true"
             testOnBorrow="false"
@@ -141,10 +141,12 @@ Mysql error
 [MySQL](http://dev.mysql.com/doc/connector-j/en/connector-j-reference-configuration-properties.html)
 
 ## 推荐配置
+通过添加connectionProperties属性可以设置数据库连接属性
+
 ## Mysql
-    "rewriteBatchedStatements=true;allowMultiQueries=true"
+    connectionProperties="rewriteBatchedStatements=true;allowMultiQueries=true"
 ## SqlServer
-    "sendTimeAsDateTime=false;sendStringParametersAsUnicode=false"
+    connectionProperties="sendTimeAsDateTime=false;sendStringParametersAsUnicode=false"
 
 # 缺省隔离级别
 数据库连接池缺省建立的连接按照数据库的不同会有不同的缺省事务隔离级别
