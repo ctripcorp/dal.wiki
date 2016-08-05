@@ -25,7 +25,7 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 3. 从原代码打包
 
 ## 直接下载
-添加下列的repository在pom.xml，或者settings.xml里面。如果不能下载下来，请注释掉settings.xml里面的proxy试试
+添加下列的repository在pom.xml，或者settings.xml里面。
 
     <repositories>
         <repository>
@@ -37,6 +37,9 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
             </snapshots>
         </repository>
     </repositories>
+
+### 常见问题
+如果不能下载下来，请注释掉settings.xml里面的proxy试试
 
 ## 手工安装
 从最新的dal client relase目录下载dal client对应的文件，手工安装到本地或公司的nexus仓库
