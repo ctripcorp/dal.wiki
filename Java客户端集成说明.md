@@ -25,7 +25,7 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 3. 从原代码打包
 
 ## 直接下载
-可以放在pom.xml，也可以放在settings.xml里面。如果不能下载下来，请注释掉settings.xml里面的proxy试试
+添加下列的repository在pom.xml，或者settings.xml里面。如果不能下载下来，请注释掉settings.xml里面的proxy试试
 
     <repositories>
         <repository>
