@@ -53,13 +53,13 @@ KeyHolder支持DAO层面的异步操作，如果异步调用DAO，对KeyHolder�
 
 代码示例
 
-1. 调用生成的DAO，插入一条
+调用生成的DAO，插入一条
 
-    private void insert(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        KeyHolder keyHolder = new KeyHolder();
-        dao.insert(readHints(request).setKeyHolder(keyHolder), readPeople(request));
-        response.getWriter().write("Insert success. Id : " + keyHolder.getKey());
-    }
+        private void insert(HttpServletRequest request, HttpServletResponse response) throws Exception {
+            KeyHolder keyHolder = new KeyHolder();
+            dao.insert(readHints(request).setKeyHolder(keyHolder), readPeople(request));
+            response.getWriter().write("Insert success. Id : " + keyHolder.getKey());
+        }
 
 代码示例2，插入多条
 
