@@ -110,34 +110,11 @@ DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
 
 `hints.inAllShards().sequentialExecute().asyncExecution(), `
 
-# sensitive
+## sensitive
 定义当前执行的SQL是否属于敏感语句。如果设置，在记录log的时候会把SQL替换为"*". 如果需要设置参数的敏感性，需要调用StatementParameters.setSensitive()方法族，设置后，参数在log里面也会被替换为“*”。注意敏感设置和加密是两个不同的概念，可以即敏感又加密。
 
 `hints.set(DalHintEnum.sensitive);`
 # 数据库或表的shard相关
-## allShards
-如果希望操作在所有shard上都执行，可以通过Dalhints的如下设置来实现
-
-`hints.inAllShards();`
-## shards
-如果希望操作在给定的shard范围上执行，可以通过Dalhints的如下设置来实现
-
-`Set<String> shards = new HashSet<>();`
-`shards.add("0");`
-`shards.add("1");`
-`hints.inShards(shards);`
-## resultMerger
-由于查询可以在多个shard上执行，为了保证返回的结果是用户希望的顺序，DAL支持用户自定义的结果合并接口ResultMerger。
-
-`List<Short> result = queryListInAllShard(hints.mergeBy(new TestResultMerger()));`
-## resultSorter
-由于查询可以在多个shard上执行，为了保证返回的结果是用户希望的顺序，可以简单的传入一个Comparator<T>作为排序的sorter。这个sorter会配合缺省的ResultMerger实现。
-
-`List<Short> result = queryListInAllShard(hints.sortBy(new TestComparator()));`
-## shardColValues
-用于分库分表判断的 Map<String, Integer>。key为column name；value 为具体的值。当Dal.config里面配置的Sharding strategy是ShardColModShardStrategy时起作用。
-
-`model = dao.queryByPk(1, new DalHints().setShardColValue("index", i));`
 ## shard
 通过直接指定shard id的方式决定数据库操作针对哪个shard
 
@@ -146,6 +123,10 @@ DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
 通过直接指定table shard id的方式决定数据库操作针对哪个table shard。可以直接调用DalHints().inTableShard(i)
 
 `model = dao.queryByPk(pk, new DalHints().inTableShard(i));`
+## shardColValues
+用于分库分表判断的 Map<String, Integer>。key为column name；value 为具体的值。当Dal.config里面配置的Sharding strategy是ShardColModShardStrategy时起作用。
+
+`model = dao.queryByPk(1, new DalHints().setShardColValue("index", i));`
 ## shardValue
 帮助定位DB shard的值
 
@@ -172,11 +153,30 @@ DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
 `            builder, parameters, `
 
 `            hints.shardBy("type"));`
+
+## shards
+如果希望操作在给定的shard范围上执行，可以通过Dalhints的如下设置来实现
+`Set<String> shards = new HashSet<>();`
+`shards.add("0");`
+`shards.add("1");`
+`hints.inShards(shards);`
+## allShards
+如果希望操作在所有shard上都执行，可以通过Dalhints的如下设置来实现
+
+`hints.inAllShards();`
+## resultMerger
+由于查询可以在多个shard上执行，为了保证返回的结果是用户希望的顺序，DAL支持用户自定义的结果合并接口ResultMerger。
+
+`List<Short> result = queryListInAllShard(hints.mergeBy(new TestResultMerger()));`
+## resultSorter
+由于查询可以在多个shard上执行，为了保证返回的结果是用户希望的顺序，可以简单的传入一个Comparator<T>作为排序的sorter。这个sorter会配合缺省的ResultMerger实现。
+
+`List<Short> result = queryListInAllShard(hints.sortBy(new TestComparator()));`
 # 其他
 ## forceAutoCommit
 Note. This hint is actually useless, there is no use case that we need to use it.
 
-used in batch sp batch update, when set the connection auto commit will be true.
+used in batch sp batch update, when set, the connection auto commit will be true.
 
 Note that SQL server does not support auto commit for batch update.
 
