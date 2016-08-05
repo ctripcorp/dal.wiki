@@ -72,7 +72,7 @@ Connection.TRANSACTION_NONE
 `hints.set(DalHintEnum.maxRows, 3000);`
 # 操作相关
 # continueOnError
-当对多个entity进行CUD操作的时候，决定是否在某个更新出错的时候继续对剩下的entity进行操作
+当对多个entity进行CUD操作的时候，决定是否在某个更新出错的时候继续对剩下的entity进行操作。但对批处理的无效。
 
 `hints.continueOnError()`
 
@@ -90,7 +90,7 @@ Connection.TRANSACTION_NONE
 
 `dao.insert(new DalHints().enableIdentityInsert(), daoPojo);`
 
-# asyncExecution
+## asyncExecution
 在调用任何DAO的API之前设置DalHints为异步执行模式，则执行的结果会放到hints里面，原方法返回null或0。应用在调用结束后取得Future即可。
 `hints = new DalHints().asyncExecution();`
 
