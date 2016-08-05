@@ -20,6 +20,7 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 
 # 获取Dal Client
 你可以通过如下3种方式获得Dal client
+
 1. 直接下载
 2. 手工安装
 3. 从原代码打包
@@ -39,7 +40,7 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
     </repositories>
 
 ### 常见问题
-如果不能下载下来，请注释掉settings.xml里面的proxy试试
+如果不能下载下来，请注释掉settings.xml里面的proxy试试。或者尝试手工安装或从源代码生成
 
 ## 手工安装
 从最新的dal client relase目录下载dal client对应的文件，手工安装到本地或公司的nexus仓库
