@@ -9,6 +9,7 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 2. 添加DAL Client 依赖
 3. 复制配置文件
 4. 编译打包
+5. 初始化
 
 开发和部署中常见问题可以参考常见问题
 
@@ -53,6 +54,9 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 # 复制配置文件
 将所有生成的dal.xml, datasource.xml copy到项目的resource目录。
 
+# 编译打包
+dal是基于maven的工具，mvn compile即可编译。
+
 # Dal初始化
 ## 懒加载
 Dal支持懒加载，可以在第一次调用dao的时候自动初始化系统。初始化会花时间校验配置，组装系统，初始化数据库连接池，所以可能会有些耗时。
@@ -89,6 +93,16 @@ Dal支持懒加载，可以在第一次调用dao的时候自动初始化系统�
         <param-name>com.ctrip.platform.dal.dao.DalWarmUp</param-name>
         <param-value>true</param-value>
     </context-param>
+
+# 常见问题
+
+### MySql需要支持utf8mb4
+mysql数据库在接收使用utf8mb4的时候报错：
+
+    java.sql.SQLException: Incorrect string value: '\xF0\x9F\x98\x9C\xE3\x80...'
+
+当前的DAL客户端已经支持utf8mb4，但数据库方面需要修改字符集。请参考mysql相关文档
+
 
 # 注意事项
 
