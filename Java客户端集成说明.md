@@ -103,6 +103,10 @@ mysql数据库在接收使用utf8mb4的时候报错：
 
 当前的DAL客户端已经支持utf8mb4，但数据库方面需要修改字符集。请参考mysql相关文档
 
+### 设置超时
+在datasource.xml里面设置removeAbandonedTimeout：超时设置，单位秒
+
+或者针对特定的dao方法可以调用DalHInts.timeout(second)
 
 # 注意事项
 
