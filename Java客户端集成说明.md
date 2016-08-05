@@ -13,16 +13,10 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 
 开发和部署中常见问题可以参考常见问题
 
-携程数据库规范
-
-[SQL SERVER使用规范](#)
-
-[MySQL使用规范](#)
-
 初次使用DAL可以先试运行下面提供的[demo project](#)以对一个完整的应用建立初步的认识。
 
 更多信息可以参考
-功能简介， Database Sharding支持，Transaction Support，DAL Java的设计。
+功能简介， 数据库分片，数据库事务等文档。
 
 # 获取Dal Client
 你可以通过如下3种方式获得Dal client
@@ -121,6 +115,10 @@ mysql数据库在接收使用utf8mb4的时候报错：
 在datasource.xml里面设置removeAbandonedTimeout：超时设置，单位秒
 
 或者针对特定的dao方法可以调用DalHInts.timeout(second)
+
+# 数据库规范
+以下是携程数据库使用规范的简介，供参考
+
 
 # 注意事项
 
