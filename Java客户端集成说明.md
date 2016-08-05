@@ -13,7 +13,7 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 
 开发和部署中常见问题可以参考常见问题
 
-初次使用DAL可以先试运行下面提供的[demo project](#)以对一个完整的应用建立初步的认识。
+初次使用DAL可以先试运行下面提供的demo project以对一个完整的应用建立初步的认识。
 
 更多信息可以参考
 功能简介， 数据库分片，数据库事务等文档。
@@ -123,6 +123,12 @@ mysql数据库在接收使用utf8mb4的时候报错：
 2. 禁止建立表之间的主外键关联
 3. 严格控制多表join操作，尽量用单表查询
 4. 每张表都必须保护标明最后更新时间的字段
+
+# demo project
+
+[demo project](https://github.com/ctripcorp/dal/blob/master/doc/dal-demo.zip)
+下载后运行dbsetup.sql，修改datasource.xml。
+运行test下面的AllTests
 
 # 注意事项
 
