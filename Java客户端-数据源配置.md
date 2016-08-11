@@ -4,7 +4,7 @@ Dal通过datasource.xml定义实际使用的数据库配置。dal启动的时候
 datasource.xml可以放在项目的resource目录，运行时会去找jar包的根目录寻找。
 
 # 配置说明
-datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包含1到多个Datasource。每个Datasource包含与数据库连接会数据库连接池建立相关的属性
+datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包含1到多个Datasource。每个Datasource包含与数据库建立连接和数据库连接池创建相关的属性
 
 例子
 
