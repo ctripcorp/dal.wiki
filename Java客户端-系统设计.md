@@ -23,7 +23,7 @@ DalRequestExecutor会把任务分配给各种DaoTask，而DaoTask会调用dal底
 
 # 主要类说明
 ## DalTableDao
-DAO帮助类。配合code gen生成的标准和构建DAO代码。主要针对单表操作，支持数据库和表级别的对所有的数据访问操作进行了封装
+DAO帮助类。配合code gen生成的标准和构建DAO代码。主要针对单表操作。支持数据库和表级别的shard。
 
 Package: com.ctrip.platform.dal.dao
 
@@ -37,7 +37,7 @@ Package: com.ctrip.platform.dal.dao
 * 更新记录。包括按照条件删除和按照语句更新
 
 ## DalQueryDao
-DAO帮助类。在DalClient的基础上，针对Query操作进行封装，方便调用。
+DAO帮助类。配合code gen生成的标准和构建DAO代码。主要针对自定义查询和更新操作。支持数据库级别的shard。
 
 Package: com.ctrip.platform.dal.dao
 
