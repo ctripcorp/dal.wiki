@@ -78,7 +78,7 @@ command里面既可以调用给定的DalClient，也可以调用已经生成的d
         
 # 注意
 
-DalCommand的execute方法缺省提高一个DalClient以供使用，但这不意味着该方法里面只能使用DalClient。只要是针对同一个逻辑数据库的操作，execute里面可以调用任意的基于同一个逻辑数据库的DAO。
+DalCommand的execute方法缺省提供一个DalClient以供使用，但这不意味着该方法里面只能使用DalClient。只要是针对同一个逻辑数据库的操作，execute里面可以调用任意的基于同一个逻辑数据库的DAO。
 
 例如：
         DalClient client = DalClientFactory.getClient(DATA_BASE);
