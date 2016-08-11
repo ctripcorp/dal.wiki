@@ -80,7 +80,7 @@ DAL可以定制的组件为：
 
 ## Log配置
 
-log相关配置在<logListener>部分，如果没有logListener部分，DAL将使用缺省的logger
+log相关配置在 logListener 部分，如果没有logListener部分，DAL将使用缺省的logger
 ### logger的实现类
 
 通过<logger>元素指定。如果没指定则使用缺省实现：
