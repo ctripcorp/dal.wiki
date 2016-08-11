@@ -5,7 +5,7 @@
 
   　com.microsoft.sqlserver.jdbc.SQLServerException: Error converting data type nvarchar to decimal
 
-构造函数使用字符串形式： new bigDecimal("123.456") inetad of new bigDecimal(123.456)
+使用字符串形式的构造函数： new bigDecimal("123.456") 来代替 new bigDecimal(123.456)
 
 ## SQL Server Driver使用keyHolder报错
 
@@ -33,7 +33,7 @@ Dal 利用command模式来支持Transaction。具体用法参考事务支持
 `parameters.setSensitive(name, sqlType, value);`
 
 ## MySqlHelper的replace问题
-Replace into 根据KEY或一个UNIQUE索引来确定记录是否以及存在，所有存在两种情况
+Replace into 根据KEY或一个UNIQUE索引来确定记录是否已经存在，所以存在两种情况
 
 1. 如果表中只有一个自增主键，Replace在已有的记录上做update操作
 2. 如果表有一个自增主键, 且还有一个UNIQUE索引，Replace的时候主键为NULL, 这个时候就会根据UNIQUE索引来确认记录是否存在，如存在，原来的记录会被删除，然后新添加一条记录，这个时候主键就会改变(原来的被删除了)
@@ -96,7 +96,7 @@ Replace into 根据KEY或一个UNIQUE索引来确定记录是否以及存在，�
 
 通过修改数据源配置文件datasource.xml中对应DB的option属性，追加zeroDateTimeBehavior=convertToNull即可解决此问题。
 
-## 生成的DAO里面调用包含DigDecimal的操作报错？
+## 生成的DAO里面调用包含BigDecimal的操作报错？
 请注意传入的BigDecimal的小数部位长度要和数据库里面定义的小数部位长度对应，如果超出定义的长度，会报告
 java.sql.BatchUpdateException: Error converting data type nvarchar to decimal.
 
