@@ -111,7 +111,7 @@ DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
 `hints.inAllShards().sequentialExecute().asyncExecution(), `
 
 ## sensitive
-定义当前执行的SQL是否属于敏感语句。如果设置，在记录log的时候会把SQL替换为"*". 如果需要设置参数的敏感性，需要调用StatementParameters.setSensitive()方法族，设置后，参数在log里面也会被替换为“*”。注意敏感设置和加密是两个不同的概念，可以即敏感又加密。
+定义当前执行的SQL是否属于敏感语句。如果设置，在记录log的时候会把SQL替换为 * . 如果需要设置参数的敏感性，需要调用StatementParameters.setSensitive()方法族，设置后，参数在log里面也会被替换为 * 。注意敏感设置和加密是两个不同的概念，可以即敏感又加密。
 
 `hints.set(DalHintEnum.sensitive);`
 # 数据库或表的shard相关
