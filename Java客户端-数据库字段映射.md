@@ -6,6 +6,7 @@
 
 # Sqlserver mapping
 || SQL Server Typeype || JDBC Type JDBC Type || Java Type Java Type || Mock Default value ||
+| a | a | a | a |
 	
 
 说明说明
