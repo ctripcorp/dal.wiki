@@ -4,9 +4,6 @@
 # Dal缺省ORM方式
 如果是使用code gen，Dal缺省的ORM机制是直接使用JDBC的ResultSet.getObject(String)方法获得对应字段。
 
-# Sqlserver mapping
-[SqlServer Mapping](http://my.oschina.net/u/1189340/blog/266338)
-
-# Mysql Mapping
+[SqlServer Mapping](https://msdn.microsoft.com/zh-cn/library/ms378878.aspx)
 
 [Mysql Mapping](http://dev.mysql.com/doc/connector-j/5.1/en/connector-j-reference-type-conversions.html)
