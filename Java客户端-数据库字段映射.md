@@ -5,7 +5,10 @@
 如果是使用code gen，Dal缺省的ORM机制是直接使用JDBC的ResultSet.getObject(String)方法获得对应字段。
 
 # Sqlserver mapping
-TBD
+|| SQL Server Typeype || JDBC Type JDBC Type || Java Type Java Type || Mock Default value ||
+	
+
+说明说明
 
 # Mysql Mapping
 
