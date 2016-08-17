@@ -86,6 +86,8 @@ datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包
 
     minIdle="0"。连接池里面空闲连接的最小个数
 
+或者添加一个maxAge属性，并设置maxAge为一个DBA认可的一个数据库连接可保持有效的最大时间长度，单位为毫秒
+
 同时检查并请保证下面两个选项也为false
 
     testOnBorrow="false"
@@ -104,6 +106,8 @@ datasource.xml的结构是一个2层的嵌套元素。顶层为Datasources，包
 如果存在超过8小时都没有请求发生的事情，建议把最小值改为0：
 
     minIdle="0"。连接池里面空闲连接的最小个数
+
+或者添加一个maxAge属性，并设置maxAge为一个DBA认可的一个数据库连接可保持有效的最大时间长度，单位为毫秒
 
 同时检查并请保证下面两个选项也为false
 
