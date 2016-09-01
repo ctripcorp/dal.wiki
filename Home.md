@@ -65,3 +65,6 @@ DAL Client由DAL Core Team维护。DAL Core Team负责维护Code generator，DAL
 * 夏光智。代码生成器，数据源管理
 * 万国新。C#客户端
 * 张钰。总体测试
+
+## 技术支持
+[携程框架DAL团队](mailto:rdfxdal@Ctrip.com)
