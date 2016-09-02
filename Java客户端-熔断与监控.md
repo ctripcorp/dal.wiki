@@ -1,8 +1,9 @@
+Not finished
+
 # 简介
 DAL采取JMX作为缺省的运行状态的监视和修改机制。通过MBean支持数据库熔断配置和操作。
 
-#
-基于JMX的组件包括原有的：
+# JMX组件
 
     HA相关的配置和状态
     Markdown相关的配置和状态
@@ -53,3 +54,60 @@ Dal支持在数据库频繁报告timeout错误时做markdown，并在进入markd
         Thread.sleep(1000);
         Assert.assertTrue(DalStatusManager.getMarkdownStatus().isMarkdown(dbName));
     }
+
+# 注意
+
+为了防止状态不一至，每次全局的EnableAutoMarkdow状态发生改变的时候，自动重置所有Datasource的AutoMarkdown状态为false。
+
+# 属性说明
+## Markdown属性
+
+## TimeoutMarkdown属性
+
+## DatabaseSet属性
+
+## Datasource属性
+
+# 基于JMX的查询与修改
+所有的属性都只能通过JMX来修改。修改的方式是找到相关属性直接在文本框中填写相应的新值即可。
+
+##手动markdown/markup
+
+手动的markdown/markup支持两个层面，一个是DatabaseSet（逻辑数据库），一个是DataSource（物理数据库）。
+
+所有当前App的DatabaseSet可以JMX的com.ctrip.dal.client.DatabaseSet domain下面找到，按照名字分开显示
+
+所有当前App的DataSource可以JMX的com.ctrip.dal.client.DataSource domain下面找到，按照名字分开显示
+
+在JDK bin目录下面找到jconsole.exe。双击执行
+
+![console](https://github.com/ctripcorp/dal/blob/master/doc/jmx%20jconsole.PNG)
+
+选择对应的JVM实例
+
+![select](https://github.com/ctripcorp/dal/blob/master/doc/jmx%20select.PNG)
+
+总体概览
+
+![overview](https://github.com/ctripcorp/dal/blob/master/doc/jmx.PNG)
+
+HAStatus
+
+![ha](https://github.com/ctripcorp/dal/blob/master/doc/jmxHa.PNG)
+
+Markdown
+
+![markdown](https://github.com/ctripcorp/dal/blob/master/doc/jmx%20markdown.PNG)
+
+Timeout
+
+![timeout](https://github.com/ctripcorp/dal/blob/master/doc/jmx%20timeout.PNG)
+
+DatabaseSet
+
+![dbSet](https://github.com/ctripcorp/dal/blob/master/doc/jmx%20databaseset.PNG)
+
+Datasource
+
+![datasource](https://github.com/ctripcorp/dal/blob/master/doc/jmx%20datasource.PNG)
+
