@@ -61,7 +61,7 @@ Dal支持在数据库频繁报告timeout错误时做markdown，并在进入markd
 
 # 属性说明
 ## Markdown属性
-
+[markdown attribute](https://github.com/ctripcorp/dal/blob/master/doc/jmx_markdown.csv)
 ## TimeoutMarkdown属性
 
 ## DatabaseSet属性
