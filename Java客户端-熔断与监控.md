@@ -5,11 +5,11 @@ DAL采取JMX作为缺省的运行状态的监视和修改机制。通过MBean支
 
 # JMX组件
 
-    HA相关的配置和状态
-    Markdown相关的配置和状态
-    Timeout相关的配置和状态
-    DatabaseSet的状态。包括名字，是否markdown和markdown的时间。该组件只支持人工markdown
-    Datasource的状态（allinone）。包括名字，是否人工markdown和时间，是否自动markdown和时间
+1. HA相关的配置和状态
+1. Markdown相关的配置和状态
+1. Timeout相关的配置和状态
+1. DatabaseSet的状态。包括名字，是否markdown和markdown的时间。该组件只支持人工markdown
+1. Datasource的状态（allinone）。包括名字，是否人工markdown和时间，是否自动markdown和时间
 
 # Markup算法
 
