@@ -11,6 +11,24 @@ DAL采取JMX作为缺省的运行状态的监视和修改机制。通过MBean支
 1. DatabaseSet的状态。包括名字，是否markdown和markdown的时间。该组件只支持人工markdown
 1. Datasource的状态（allinone）。包括名字，是否人工markdown和时间，是否自动markdown和时间
 
+# Markdown算法
+目前只支持timeout的markdown。分两种场景
+## Timeout error超过比例阀值
+例如设置：
+1. 百分比基数为10
+1. 百分比阀值为80%
+1. 取样时间为60（秒）
+1. 允许timeout markdown策略
+
+则当10个请求里面有8个（80%）报错时，会自动markdown发生错误的数据库
+
+## Timeout error超过数量阀值
+例如设置：
+1. 最小错误个数为5
+1. 取样的时间区间设置为60秒
+1. 允许timeout markdown策略
+
+则当60秒内发生5个timeout相关错误时，会自动markdown发生错误的数据库
 # Markup算法
 
 Dal支持在数据库频繁报告timeout错误时做markdown，并在进入markdown状态以后，过一段时间自动markup。用户可以选择配置自动markup的延迟，缺省的delay是30s。
