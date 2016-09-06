@@ -3,6 +3,8 @@
 
 Code Gen生成的代码会直接或间接的用到这里的部分类。还有一部分没用到的类在使用恰当的情况下可以满足特殊需求。
 
+帮助类按照DalRowMapper实现类，DalParser实现类，ResultMerger实现类和其他帮助类来分别说明。
+
 ## DalRowMapper实现类
 ### DalColumnMapRowMapper
 实现DalRowMapper接口，在遍历查询结果集的时候把每一行返回为一个Map。在希望快速验证查询结果，又不想通过code gen生成正式的Entity class的时候很有用。
