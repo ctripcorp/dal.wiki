@@ -141,3 +141,21 @@ DalTableDao内部使用一套通用框架来处理其API上的请求。该框架
         </settings>
     </ConnectionLocator>
 
+DataSourceConfigureProvider 接口定义
+
+    public interface DataSourceConfigureProvider extends DalComponent {
+    	
+    	/**
+    	 * Declare which databases we want to use.
+    	 * @param dbNames
+    	 */
+    	void setup(Set<String> dbNames);
+    	
+    	/**
+    	 * Return null if no such config is found
+    	 * @param dbName
+    	 * @param option addition option for setup connection URL
+    	 * @return
+    	 */
+    	DataSourceConfigure getDataSourceConfigure(String dbName);
+    }
