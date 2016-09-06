@@ -106,6 +106,8 @@ com.ctrip.platform.dal.dao.clien.NullLogger。实现logger的接口，但什么�
         </settings>
     </LogListener>
 
+![配置参数](https://github.com/ctripcorp/dal/blob/master/doc/java_client_logger_settings.csv)
+
 # DalTaskFactory配置
 
 DalTableDao内部使用一套通用框架来处理其API上的请求。该框架会把各个CURD操作包装为request，通过对应的Task来执行执行。这样做的目的是更好的提供升级和定制操作。例如携程内部针对Sql Server，使用特殊方法来实现CUD操作。通过配置TaskFactory即可以通过DalTableDao正常的CUD接口来完成，尽管底层实现可能与通常做法不一至。
