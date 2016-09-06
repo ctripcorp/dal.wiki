@@ -1,6 +1,9 @@
 # 简介
 集中说明dal使用中常见的问题和解决方案
 
+## 如果自己写的查询语句只包含部分列，在这种情况下DalTableDao是否支持基于原来的Entity定义的ORM
+目前不支持。如果希望对部分列作访问，请通过自定义的方式构建查询dao和entity。不支持的原因是在实际生产环境，如果不知道到底哪些列存在，要获得准确信息需可能要访问数据库，并且ORM不好处理；而且针对不同查询结构使用相同的entiry非常容易造成误解。Dal后继版本可能会考虑支持，但要通过hints明确指示。
+
 ## 使用BigDecimal字段报错
 
   　com.microsoft.sqlserver.jdbc.SQLServerException: Error converting data type nvarchar to decimal
