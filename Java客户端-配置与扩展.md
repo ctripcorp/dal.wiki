@@ -106,7 +106,7 @@ com.ctrip.platform.dal.dao.clien.NullLogger。实现logger的接口，但什么�
         </settings>
     </LogListener>
 
-![配置参数](https://github.com/ctripcorp/dal/blob/master/doc/java_client_logger_settings.csv)
+[配置参数](https://github.com/ctripcorp/dal/blob/master/doc/java_client_logger_settings.csv)
 
 # DalTaskFactory配置
 
