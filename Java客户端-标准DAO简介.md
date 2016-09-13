@@ -1,4 +1,33 @@
 # API说明
+假定表名为Person。以下以此举例：
+
+# 构造函数
+标准DAO的构造函数为无参构造函数
+
+    public PersonDao() throws SQLException
+
+
+## 查询
+按照唯一主键查找，返回实体类型
+
+    public Person queryByPk(Number id, DalHints hints) throws SQLException
+
+按照给定的包含主键的实体类型查找
+
+    public Person queryByPk(Person pk, DalHints hints) throws SQLException
+
+安装给定的包含某些字段的样例实体类型查找
+
+    public List<Person> queryLike(Person sample, DalHints hints) throws SQLException
+
+获取全部记录数
+    public int count(DalHints hints) throws SQLException
+
+按照给定的页码和每页的长度查找
+    public List<Person> queryAllByPage(int pageNo, int pageSize, DalHints hints)  throws SQLException
+
+获取所有记录
+    public List<Person> queryAll(DalHints hints) throws SQLException
 
 # 关于Dal Java几个API返回值的说明
 ## Mysql
