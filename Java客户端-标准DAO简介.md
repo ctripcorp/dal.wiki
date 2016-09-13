@@ -6,7 +6,6 @@
 
     public PersonDao() throws SQLException
 
-
 ## 查询
 按照唯一主键查找，返回实体类型
 
@@ -21,15 +20,75 @@
     public List<Person> queryLike(Person sample, DalHints hints) throws SQLException
 
 获取全部记录数
+
     public int count(DalHints hints) throws SQLException
 
 按照给定的页码和每页的长度查找
+
     public List<Person> queryAllByPage(int pageNo, int pageSize, DalHints hints)  throws SQLException
 
 获取所有记录
+
     public List<Person> queryAll(DalHints hints) throws SQLException
 
+## 插入操作
+插入单条数据，返回影响行数
+
+    public int insert(DalHints hints, Person daoPojo) throws SQLException
+
+插入多条数据，可以配合continueOnError使用。返回每条记录影响行数
+
+    public int[] insert(DalHints hints, List<Person> daoPojos) throws SQLException
+
+插入一条数据，并且在keyHolder里返回自动生成的主键。返回影响行数
+
+    public int insert(DalHints hints, KeyHolder keyHolder, Person daoPojo) throws SQLException
+
+插入多条数据，并且在keyHolder里返回自动生成的主键。返回每条记录影响行数。如果设置continueOnError，则某条记录操作失败，剩下的记录还是会执行。
+
+    public int[] insert(DalHints hints, KeyHolder keyHolder, List<Person> daoPojos)
+
+批量插入数据，返回每条记录影响行数
+
+    public int[] batchInsert(DalHints hints, List<Person> daoPojos) throws SQLException
+
+通过把每条记录对应的insert语句拼接为一条语句来执行。可以在hints里面传keyHolder获得自增主键。返回值为影响行数
+
+    public int combinedInsert(DalHints hints, List<Person> daoPojos) throws SQLException
+
+通过把每条记录对应的insert语句拼接为一条语句来执行。keyHolder里面将保存获得的自增主键。返回值为影响行数
+
+    public int combinedInsert(DalHints hints, KeyHolder keyHolder, List<Person> daoPojos)
+
+## 删除操作
+删除一条，返回影响行数
+
+    public int delete(DalHints hints, Person daoPojo) throws SQLException
+
+删除多条记录，返回每个实体影响的行数。如果设置continueOnError，则某条记录操作失败，剩下的记录还是会执行。
+
+    public int[] delete(DalHints hints, List<Person> daoPojos) throws SQLException
+
+批量删除操作，返回每个实体影响的行数
+
+    public int[] batchDelete(DalHints hints, List<Person> daoPojos) throws SQLException
+
+## 更新操作
+更新一条记录，返回影响行数。如果实体里面字段为空，则不更新该字段，如果希望更新为空的自动，可以传递updateNullField到hints里面
+
+    public int update(DalHints hints, Person daoPojo) throws SQLException
+
+更新一条记录，返回每个实体影响的行数。如果实体里面字段为空，则不更新该字段，如果希望更新为空的自动，可以传递updateNullField到hints里面。如果设置continueOnError，则某条记录操作失败，剩下的记录还是会执行。
+
+    public int[] update(DalHints hints, List<Person> daoPojos) throws SQLException
+
+批量删除操作。返回每条实体影响行数
+
+    public int[] batchUpdate(DalHints hints, List<Person> daoPojos) throws SQLException
+
 # 关于Dal Java几个API返回值的说明
+由于具体的增删改操作的方式，对应的数据库和连接设置上面的不同，每种操作相应的返回值也不一样，详细说明如下
+
 ## Mysql
 ### insert:
 1、只插入单个pojo
