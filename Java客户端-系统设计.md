@@ -1,8 +1,26 @@
 # 简介
 本文简要介绍dal client的设计。包括关键对象和原理说明。
 
+## 设计思路
+分层。总体而言，dal相关代码分为3层，上层依赖下层。上层是生成的代码，中间是dal的入口类和微内核处理器，底层是实际操作数据库的代码。
+
+其中上下两层都相对比较简单，要完成的任务很明确。中层有些复杂，要在其他两层保持简单的情况下对数据库分片，结果合并，同步异步处理。
+
+## 抽象
+观察参数与返回值，可以发现某些数据库操作具有类似性。因此将具有类似性的操作抽象为接口，这样可以简化微内核的设计。例子是各种DalTask的接口与实现
+
+## 沙箱
+所谓沙箱是由一个管理者处理进入的命令，由管理者完全保证命令所需要的资源的获得与释放，命令只需完成自身的动作即可。
+
+例如：
+
+DalConnectionMaager和DalTransactionManager都可以对Action进行处理，获得与释放事务和连接的工作全部不用Action做
+
+## 扩展
+在DAL的实现过程中，为了满足携程的需要和保持系统的通用性，在很多方面提供了接口和缺省实现。方便用户安装自己的实际需求扩展
+
 # 顶层设计
-dal client对外通过DalTableDao和DalQueryDao提供服务。用户通过code gen生成的代码会使用这两个类和相关的辅助类来完成数据库操作。
+dal client对外通过DalTableDao和DalQueryDao提供服务。用户通过code gen生成的代码会使用这两个类和相关的辅助类来完成数据库操作。这是上面提到的分层设计思路的体现。
 
 * DalTableDao主要为标准DAO和构建Sql的DAO服务。主要满足针对单表的操作
 * DalQueryDao主要为自定义Sql的DAO服务。可以满足复杂sql或多表联合sql
@@ -14,6 +32,8 @@ DalRequestExecutor会把任务分配给各种DaoTask，而DaoTask会调用dal底
 ![High level design](https://github.com/ctripcorp/dal/blob/master/doc/java_client_highlevel_design.png)
 
 # DalRequestExecutor设计
+DalRequestExecutor是DAL的系统核心，抽象了所有数据库操作通用的部分。屏蔽了不同之处，可以看作是一个微内核。
+
 根据请求的特性分为不同类型的DalRequest。DalRequestExecutor会依据传入DalRequest完成通用的判断shard，同步/异步执行，数据分割合并的工作。DalRequest的设计类似template模式。DalRequestExecutor和DalRequest的关系类似状态机模式。
 
 ![Executor design](https://github.com/ctripcorp/dal/blob/master/doc/java_client_executor_design.png)
