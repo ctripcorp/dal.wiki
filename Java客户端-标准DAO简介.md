@@ -94,7 +94,7 @@
 
     public int[] batchUpdate(DalHints hints, List<Person> daoPojos) throws SQLException
 
-# 关于Dal Java几个API返回值的说明
+# DalTableDao增删改API返回值
 由于具体的增删改操作的方式，对应的数据库和连接设置上面的不同，每种操作相应的返回值也不一样，详细说明如下
 
 ## Mysql
