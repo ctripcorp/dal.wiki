@@ -30,7 +30,7 @@ Dal的设计需要做到以下几点
 在DAL的实现过程中，为了满足携程的需要和保持系统的通用性，在很多方面提供了接口和缺省实现。方便用户安装自己的实际需求扩展。具体可以参考扩展说明的wiki
 
 # 顶层设计
-dal client对外通过DalTableDao和DalQueryDao提供服务。用户通过code gen生成的代码会使用这两个类和相关的辅助类来完成数据库操作。这是上面提到的分层设计思路的体现。
+这里体现的是上面提到的分层设计思路。用户通过code gen生成的DAO为顶层调用代码；顶层代码调用DalTableDao和DalQueryDao完成通用操作
 
 * DalTableDao主要为标准DAO和构建Sql的DAO服务。主要满足针对单表的操作
 * DalQueryDao主要为自定义Sql的DAO服务。可以满足复杂sql或多表联合sql
