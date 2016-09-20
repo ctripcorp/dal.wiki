@@ -74,10 +74,13 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 ### Microsoft JDBC Drivers依赖安装
 DAL对MS Sqlserver的依赖可能很多公司没有。需要自己安装到本地或公司的nexus repo。
 可以直接去微软网站下载4.0.2206版本
+
 [Microsoft JDBC Drivers 6.0, 4.2, 4.1, and 4.0 for SQL Server](https://www.microsoft.com/en-us/download/details.aspx?displaylang=en&id=11774)
 
 DAL在doc里面也提供版本：
+
 [Jar](https://github.com/ctripcorp/dal/blob/master/doc/sqljdbc-4.0.2206.jar)
+
 [参考 POM](https://github.com/ctripcorp/dal/blob/master/doc/sqljdbc-4.0.2206.pom)
 
 # 复制配置文件
