@@ -11,6 +11,11 @@
 * 切换到dal-dao-gen目录，执行mvn clean install命令生成war包，进入target子目录，得到ROOT.war。
 * 将ROOT.war拷贝至Tomcat的webapps目录下，切换至bin目录，启动Tomcat(Windows下执行startup.bat，Linux下执行startup.sh)。
 
+**关于MS Sql Server jdbc驱动的说明**
+Dal Code Gen依赖微软的JDBC驱动来访问Sql Server。但这个驱动很多公司的Nexus仓库里面没有，可以参考这里来安装：
+
+[Microsoft JDBC Drivers依赖安装](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-%E9%9B%86%E6%88%90%E8%AF%B4%E6%98%8E#microsoft-jdbc-drivers%E4%BE%9D%E8%B5%96%E5%AE%89%E8%A3%85)
+
 # **3. 如何建立CodeGen的数据库？**
 * CodeGen后台使用MySql作为数据库，如果是第一次运行CodeGen，会弹出向导窗口提示您进行数据库相关的配置。
 * 如果想重新配置数据库信息，请清空项目Classpath下jdbc.properties文件的内容，保持空白。
