@@ -137,10 +137,12 @@ mysql数据库在接收使用utf8mb4的时候报错：
 4. 每张表都必须保护标明最后更新时间的字段
 
 # Demo project
+Demo projec可以查看基于mysql数据库生成的dao代码。该demo基于两个数据库，每个数据库里面包含4张表。project里面的sharding设置是两个库按mod 2来路由，4张表按照mod 4来路由。
 
-[demo project](https://github.com/ctripcorp/dal/blob/master/doc/dal-demo.zip)
-下载后运行dbsetup.sql，修改datasource.xml。
-运行test下面的AllTests
+1. 下载[demo project](https://github.com/ctripcorp/dal/blob/master/doc/dal-demo.zip)
+1. 在resources目录下面找到dbsetup.sql，复制到mysql的客户端里面执行
+1. 修改datasource.xml，将里面的连接串，用户名，密码修改为你的数据库
+1. 运行test下面的AllTests
 
 # 注意事项
 
