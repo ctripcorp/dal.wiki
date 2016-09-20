@@ -79,9 +79,9 @@ DAL对MS Sqlserver的依赖可能很多公司没有。需要自己安装到本�
 
 DAL在doc里面也提供版本：
 
-[Jar](https://github.com/ctripcorp/dal/blob/master/doc/sqljdbc-4.0.2206.jar)
+[sqljdbc-4.0.2206.jar](https://github.com/ctripcorp/dal/blob/master/doc/sqljdbc-4.0.2206.jar)
 
-[参考 POM](https://github.com/ctripcorp/dal/blob/master/doc/sqljdbc-4.0.2206.pom)
+[sqljdbc-4.0.2206.pom](https://github.com/ctripcorp/dal/blob/master/doc/sqljdbc-4.0.2206.pom)
 
 # 复制配置文件
 将所有生成的dal.xml, datasource.xml copy到项目的resource目录。
