@@ -136,7 +136,7 @@ mysql数据库在接收使用utf8mb4的时候报错：
 3. 严格控制多表join操作，尽量用单表查询
 4. 每张表都必须保护标明最后更新时间的字段
 
-# demo project
+# Demo project
 
 [demo project](https://github.com/ctripcorp/dal/blob/master/doc/dal-demo.zip)
 下载后运行dbsetup.sql，修改datasource.xml。
