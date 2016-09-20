@@ -152,6 +152,7 @@ Mysql error
 ## SqlServer
     connectionProperties="sendTimeAsDateTime=false;sendStringParametersAsUnicode=false"
 
+**目前代码生成器缺省生成上面的配置**
 # 缺省隔离级别
 数据库连接池缺省建立的连接按照数据库的不同会有不同的缺省事务隔离级别
 
