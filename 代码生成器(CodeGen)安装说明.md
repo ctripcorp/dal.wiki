@@ -11,6 +11,10 @@
 * 切换到dal-dao-gen目录，执行mvn clean install命令生成war包，进入target子目录，得到ROOT.war。
 * 将ROOT.war拷贝至Tomcat的webapps目录下，切换至bin目录，启动Tomcat(Windows下执行startup.bat，Linux下执行startup.sh)。
 
+如果希望直接安装使用，可以在这里下载，需要是CSDN注册的用户：
+
+[Dal Code Gen CSDN下载链接](http://download.csdn.net/download/hejiehui/9636061)
+
 ### 关于MS Sql Server jdbc驱动的说明
 Dal Code Gen依赖微软的JDBC驱动来访问Sql Server。但这个驱动很多公司的Nexus仓库里面没有，可以参考这里来安装：
 
