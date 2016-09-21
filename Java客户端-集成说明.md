@@ -83,6 +83,10 @@ DAL在doc里面也提供版本：
 
 [sqljdbc-4.0.2206.pom](https://github.com/ctripcorp/dal/blob/master/doc/sqljdbc-4.0.2206.pom)
 
+假定copy到本地D:\目录下，参考命令如下
+
+    mvn deploy:deploy-file -DgroupId=com.microsoft.sqlserver -DartifactId=sqljdbc -Dversion=4.0.2206 -Dpackaging=jar -Dfile=d:\sqljdbc-4.0.2206.jar -DrepositoryId=your-nexus-releases-repo -Durl=http://yourcorp.com:8081/nexus/content/repositories/yourreleaserepo
+
 # 复制配置文件
 将所有生成的dal.xml, datasource.xml copy到项目的resource目录。
 
