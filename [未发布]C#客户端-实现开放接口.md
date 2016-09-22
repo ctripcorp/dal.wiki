@@ -1,1 +1,7 @@
-placeholder
+# IConnectionString
+
+# IExecutor
+
+# IReadWriteSplitting
+
+# IShardingStrategy
