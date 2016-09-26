@@ -42,6 +42,4 @@ DAL Client由DAL Core Team维护。DAL Core Team负责维护Code generator，DAL
 注意，DAL Core Team不同于用户自己的Dal Team。
 
 ## 技术支持
-QQ群： 307228594
-
 ![tech support](https://github.com/ctripcorp/dal/blob/master/doc/Tech_Support_QQ.png)
