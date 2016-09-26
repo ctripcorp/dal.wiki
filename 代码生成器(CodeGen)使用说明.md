@@ -46,6 +46,9 @@
 * 在创建DAO之前，必须先创建一个Project，一个Project可以看作是对一个实际开发项目的对应。
 * 选择“代码生成器”，在左侧菜单中选择一个DAL Team，点击上方的“添加”来添加一个Project。
 
+## 注意
+同一个project下请不要混合创建不同语言类型的DAO，所有创建的DAO也尽量使用同一个数据库，避免因为创建了不同语言类型、数据库类型的DAO而导致生成代码失败。
+
 ![](https://github.com/ctripcorp/dal/blob/master/doc/codegen_add_project_dialog.png)
 * 项目名称：显示在左侧DAL Team下的项目。
 * 命名空间：在.Net中为Namespace，在Java中为Package。
