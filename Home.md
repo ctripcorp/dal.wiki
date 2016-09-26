@@ -40,3 +40,7 @@ DAO帮助类目前包含支持单表和自由查询的DAO。同时由Code Genera
 DAL Client由DAL Core Team维护。DAL Core Team负责维护Code generator，DAL Helper DAO，DAL Core API等cross team的工具。
 
 注意，DAL Core Team不同于用户自己的Dal Team。
+
+## 技术支持
+
+[tech support](https://github.com/ctripcorp/dal/blob/master/doc/Tech_Support_QQ.png)
