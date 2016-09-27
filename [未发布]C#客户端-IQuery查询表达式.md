@@ -51,11 +51,38 @@
 * `IQuery<T> LessThanEqualsNullable(String fieldName, Object val)`
 
 ### IsNull IsNotNull
+* `IQuery<T> IsNull(String fieldName)`
+* `IQuery<T> IsNotNull(String fieldName)`
 
 ### In NotIn
+* `IQuery<T> In(IList values)`
+* `IQuery<T> In(String fieldName, IList values)`
+* `IQuery<T> InNullable(String fieldName, IList paramValues)`
+* `IQuery<T> InNullable(Expression<Func<T, Object>> propertyExpression, IList paramValues)`
+* `IQuery<T> NotIn(IList values)`
 
 ### Like
+* `IQuery<T> Like(String val)`
+* `IQuery<T> Like(String fieldName, Object val)`
+* `IQuery<T> LikeNullable(String fieldName, String val)`
+* `IQuery<T> LikeNullable(Expression<Func<T, Object>> propertyExpression, String val)`
 
 ### Between
+* `IQuery<T> Between(Object start, Object end)`
+* `IQuery<T> Between(String fieldName, Object start, Object end)`
+* `IQuery<T> BetweenNullable(String fieldName, Object val, Object val2)`
+* `IQuery<T> BetweenNullable(Expression<Func<T, Object>> propertyExpression, Object val, Object val2)`
 
-### Limit
+### Order
+* `IQuery<T> Order(String column, Boolean ascending)`
+* `IQuery<T> Order(Expression<Func<T, Object>> propertyExpression, Boolean asc)`
+
+### Paging
+* `IQuery<T> Paging(Int32 pageNumber, Int32 pageSize, String orderColumnName, Boolean isAscending)`
+* `IQuery<T> Paging(Int32 pageNumber, Int32 pageSize, Expression<Func<T, Object>> propertyExpression, Boolean isAscending)`
+
+### Misc
+* `IConstraint Get(Int32 index)`
+* `IQuery<T> LeftBracket()`
+* `IQuery<T> RightBracket()`
+* `IQuery<T> Limit(Int32 num1, Int32 num2 = 0)`
