@@ -1,6 +1,17 @@
 # 简介
   IQuery<T>系列API专用于数据库的查询操作，最初出现的目的是为了封装数据库差异，几乎可以无缝切换后端的数据库；API设计上使用了类似于LINQ扩展方法的风格，可读性强，简洁易用。
 
+* 注意：对SQL性能有严格要求的场景，请不要使用IQuery系列API，请使用支持自定义SQL的[API](https://github.com/ctripcorp/dal/wiki/%5B%E6%9C%AA%E5%8F%91%E5%B8%83%5DC%23%E5%AE%A2%E6%88%B7%E7%AB%AF-API%E5%88%97%E8%A1%A8#retrieve)。
+
+## 示例
+![](https://github.com/ctripcorp/dal/blob/master/doc/csharp_dal_iquery_sample.png)
+
+`var query = dao.GetQuery<Test>();`
+
+`query.GreaterThan(p => p.Id, test.Id).And().Equal(p => p.NAME, test.NAME);`
+
+`var result = dao.SelectList<Test>(query);`
+
 ## API列表
 ### Constrain
 * `IQuery<T> Constrain(String column)`
