@@ -1,5 +1,5 @@
-### 方法族说明：除了所示的方法之外，至少还包含一个带有IDictionary hints参数的重载方法。
-### 注意：增删改均适用的API被归类至Update系列
+* 方法族说明：除了所示的方法之外，至少还包含一个带有IDictionary hints参数的重载方法。
+* 注意：增删改均适用的API被归类至Update系列
 
 ## Create
 * `Object Insert<T>(T obj) where T : class, new()` 方法族
