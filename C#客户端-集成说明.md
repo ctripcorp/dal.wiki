@@ -5,7 +5,7 @@ C# DAL Client由Arch.Data.dll，Arch.Data.MySqlProvider这两个dll组成，dll�
 
 # 获取C# DAL Client
 您可以通过以下两种方式获取C# DAL Client：
-* 直接下载我们提供的[Releases](https://github.com/ctripcorp/dal/releases) 中的c#-dal-client压缩包，其中已包含上述三个dll文件(其中的MySql.Data.dll为官方提供)。
+* 直接下载我们提供的[Releases](https://github.com/ctripcorp/dal/releases) 中的csharp-dal-client压缩包，其中已包含上述三个dll文件(其中的MySql.Data.dll为官方提供)。
 * 下载Arch.Data和Arch.Data.MySqlProvider这两个项目的源码，并在Arch.Data.MySqlProvider项目中引用前面下载好的MySql.Data.dll，然后编译生成Arch.Data.dll和Arch.Data.MySqlProvider.dll。
 
 ## 注意
