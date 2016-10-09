@@ -12,7 +12,7 @@
 * 将ROOT.war拷贝至Tomcat的webapps目录下，切换至bin目录，启动Tomcat(Windows下执行startup.bat，Linux下执行startup.sh)。
 
 ### 注意
-* **！！！Tomcat请不要放在文件夹名有空格的路径下，可能会导致找不到路径的问题。！！！**
+* **Tomcat请不要放在文件夹名有空格的路径下，可能会导致找不到路径的问题！！！**
 * 如果希望直接安装使用，可以在这里下载，需要是CSDN注册的用户：
 
 [Dal Code Gen CSDN下载链接](http://download.csdn.net/download/hejiehui/9636061)
