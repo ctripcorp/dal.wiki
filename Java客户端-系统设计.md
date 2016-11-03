@@ -9,6 +9,8 @@ Dal的设计需要做到以下几点
 * 可测试
 
 # 设计思路
+
+[Ctrip Dal Java Client Design PPT](https://github.com/ctripcorp/dal/blob/master/doc/Dal%20Java%20Client.pptx)
 ## 分层
 总体而言，Dal相关代码分为3层，上层依赖下层。上层是生成的代码，中间是dal的入口类和微内核处理器，底层是实际操作数据库的代码。
 
