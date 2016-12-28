@@ -111,3 +111,13 @@ Dal基于单表的查询操作主要通过SelectSqlBuilder完成。在1.6.0之�
 从1.6.0版本开始，用户可以通过如下API指定任意个数的字段：
 
     public SelectSqlBuilder select(String ...fieldName)
+
+例如查询全部字段假设为：
+
+    SelectSqlBuilder builder = new SelectSqlBuilder();
+    builder.select("DataChange_LastTime","CityID","Name","ProvinceID","PeopleID","CountryID");
+
+则查询部分字段可以写成
+
+    SelectSqlBuilder builder = new SelectSqlBuilder();
+    builder.select("DataChange_LastTime","CityID","Name");
