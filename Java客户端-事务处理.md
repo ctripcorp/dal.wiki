@@ -9,6 +9,159 @@ DalClient的execute方法使用事务来处理传入的DalCommand。用户需要
 
 如果在单个command的执行中没有任何的exception出现，则会自动提交修改。否则回滚。对支持command list的处理也是一样，任何一个command出现excpetion，之前执行的command连同当前的都会回滚。否则全部提交。
 
+## Transaction提交和回滚的回调监听器
+从版本1.6.0开始支持事务的回调
+
+支持在Transaction提交和回滚的时候自动执行用户注册的监听器
+
+    public interface DalTransactionListener {
+        void beforeCommit() throws SQLException;
+        void beforeRollback();
+        void afterCommit();
+        void afterRollback();
+    }
+
+## Commit示例
+
+    @Test
+    public void testCommitListeners() {
+        final DalHints hints = new DalHints();
+        final DalTransactionListener testListener = new DalTransactionListener(){
+            @Override
+            public void beforeCommit() throws SQLException {
+                Assert.assertTrue(DalTransactionManager.isInTransaction());
+                DalClient c = DalClientFactory.getClient(DalTransactionManager.getLogicDbName());
+                c.query("SELECT 1", new StatementParameters(), new DalHints(), new DalResultSetExtractor<Object>() {
+                    @Override
+                    public Object extract(ResultSet rs) throws SQLException {
+                        return null;
+                    }
+                });
+            }
+            @Override
+            public void beforeRollback() {
+                fail();
+            }
+            @Override
+            public void afterCommit() {
+                Assert.assertFalse(DalTransactionManager.isInTransaction());
+            }
+            @Override
+            public void afterRollback() {
+                fail();
+            }            
+        };
+        
+        final DalTransactionListener testListener1 = new DalTransactionListener(){
+            @Override
+            public void beforeCommit() throws SQLException {
+                Assert.assertTrue(DalTransactionManager.isInTransaction());
+                DalCommand cmd = new DalCommand() {
+                    @Override
+                    public boolean execute(DalClient client) throws SQLException {
+                        client.query("SELECT 1", new StatementParameters(), new DalHints(), new DalResultSetExtractor<Object>() {
+                            @Override
+                            public Object extract(ResultSet rs) throws SQLException {
+                                return null;
+                            }
+                        });
+                        return false;
+                    }
+                };
+                
+                DalClientFactory.getClient(DalTransactionManager.getLogicDbName()).execute(cmd, new DalHints());
+            }
+            @Override
+            public void beforeRollback() {
+                fail();
+            }
+            @Override
+            public void afterCommit() {
+                Assert.assertFalse(DalTransactionManager.isInTransaction());
+            }
+            @Override
+            public void afterRollback() {
+                fail();
+            }            
+        };
+        
+        try {
+            final DalTransactionManager test = new DalTransactionManager(getDalConnectionManager());
+            ConnectionAction<?> action = new ConnectionAction<Object>() {
+                public Object execute() throws Exception {
+                    DalTransactionManager.register(testListener);
+                    DalTransactionManager.register(testListener1);
+                    return null;
+                }
+            };
+            action.operation = DalEventEnum.EXECUTE;
+            test.doInTransaction(action, hints);
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+    
+## Rollback示例
+
+    
+    @Test
+    public void testRollbackListeners() {
+        final DalHints hints = new DalHints();
+        final DalTransactionListener testListener = new DalTransactionListener(){
+            @Override
+            public void beforeCommit() {
+            }
+            @Override
+            public void beforeRollback() {
+                Assert.assertTrue(DalTransactionManager.isInTransaction());
+            }
+            @Override
+            public void afterCommit() {
+                fail();
+            }
+            @Override
+            public void afterRollback() {
+                Assert.assertFalse(DalTransactionManager.isInTransaction());
+            }            
+        };
+        
+        final DalTransactionListener testListener1 = new DalTransactionListener(){
+            @Override
+            public void beforeCommit() throws SQLException {
+                throw new SQLException();
+            }
+            @Override
+            public void beforeRollback() {
+                Assert.assertTrue(DalTransactionManager.isInTransaction());
+            }
+            @Override
+            public void afterCommit() {
+                fail();
+            }
+            @Override
+            public void afterRollback() {
+                Assert.assertFalse(DalTransactionManager.isInTransaction());
+            }            
+        };
+        
+        try {
+            final DalTransactionManager test = new DalTransactionManager(getDalConnectionManager());
+            ConnectionAction<?> action = new ConnectionAction<Object>() {
+                public Object execute() throws Exception {
+                    DalTransactionManager.register(testListener);
+                    // The 2nd listener will cause transaction rollback
+                    DalTransactionManager.register(testListener1);
+                    return null;
+                }
+            };
+            action.operation = DalEventEnum.EXECUTE;
+            test.doInTransaction(action, hints);
+            fail();
+        } catch (Exception e) {
+        }
+    }
+
 # Command的使用
 
 每个command会有一个返回值，该值仅仅在调研command list的时候有判读作用。为true则继续调用当前command后面的command。为false则结束提交当前的transaction，并忽略后面的剩余的command。
@@ -17,9 +170,7 @@ command里面既可以调用给定的DalClient，也可以调用已经生成的d
 
 # 代码示例
 
- 
 例子。单个command直接使用DalClient
-
  
         DalClient client = DalClientFactory.getClient("dao_test");
         DalCommand command = new DalCommand() {
@@ -41,6 +192,7 @@ command里面既可以调用给定的DalClient，也可以调用已经生成的d
         client.execute(command, hints);
         
 多command方式
+
         DalClient client = DalClientFactory.getClient("dao_test");
         List<DalCommand> cmds = new LinkedList<DalCommand>();
         cmds.add(new DalCommand() {
