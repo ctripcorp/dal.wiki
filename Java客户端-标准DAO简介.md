@@ -297,3 +297,8 @@ int[]数组，数组长度等于daoPojos的长度，数组元素值为对daoPojo
     public int[] batchUpdate(DalHints hints, List<T> daoPojos)
 
 返回值：int[]数组，数组长度等于daoPojos的长度，数组元素值为-2
+
+# Entity标注说明
+通过Code Gen可以在生成DAO的同时把表对应的entity的类也生成出来。Entity通过JPA的标记来描述其与对应表之间的关系和对应字段的属性。
+
+
