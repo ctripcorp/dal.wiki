@@ -299,6 +299,29 @@ int[]数组，数组长度等于daoPojos的长度，数组元素值为对daoPojo
 返回值：int[]数组，数组长度等于daoPojos的长度，数组元素值为-2
 
 # Entity标注说明
-通过Code Gen可以在生成DAO的同时把表对应的entity的类也生成出来。Entity通过JPA的标记来描述其与对应表之间的关系和对应字段的属性。
+通过Code Gen可以在生成DAO的同时把表对应的entity的类也生成出来。Entity通过JPA的标记来描述其与对应表之间的关系和对应字段的属性。目前DAL只支持部分JPA标记和自定义的标记。以下对目前支持的标记进行说明。
 
+## Database
+标明entity类对应哪个数据库
 
+## Table
+标明当前entity类对应数据库中哪个表
+## Id
+标明当前字段是否为主键
+
+## Column
+说明当前字段的属性。目前用到的子属性为
+* name：数据库中对应的字段名
+* insertable：是否可以插入[since 1.6.0]
+* updatable：是否可以更新[since 1.6.0]
+
+## Version
+标明当前字段为版本字段。
+
+## Sensitive
+标明对应字段是否为敏感字段。如果是敏感字段，生成log的时候，其对应的值会用“*”代替
+
+## Type
+字段在数据库中对应的类型。值为java.sql.Types
+
+样例
