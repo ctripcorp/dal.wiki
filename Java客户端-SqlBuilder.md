@@ -1,11 +1,9 @@
 # 简介
-本wiki说明SqlBuilder在Dal Java Client里面的功能。包括支持的操作和支持参数可以为null。
+本wiki说明基于单表操作的SqlBuilder的功能。SqlBuilder主要用于Code Gen构建SQL DAO的生成代码里。
 
-为什么要支持这种做法请参考Support generate sql with possible null parameter
+SqlBuilder支持丰富的表达式，支持参数为null时的SQL自动简化，支持任意查询字段的选择。
 
-所有操作都定义在AbstractSqlBuilder里面
-
-# 支持的元素
+# 表达式支持
 ### =
 等于。equal，equalNullable
 
@@ -53,7 +51,7 @@
 ### ）
 右括号。rightBracket()	 
 
-# 可空元素规则
+# 参数为空化简规则
 
 运行时当满足一定条件时，SqlBuilder会对表达式做调整以满足最终需求。具体规则如下
 判断条件
@@ -105,7 +103,7 @@
         Assert.assertEquals(expect_sql, sql);
     }
 
-# 支持查询部分字段
+# 查询字段选择
 适用版本：1.6.0以上
 
 Dal基于单表的查询操作主要通过SelectSqlBuilder完成。在1.6.0之前的版本可以查询的字段只支持两种模式。要么全部的表字段都查询，要么只能查询一个指定的字段。这种做法在实际使用中不太方便。
