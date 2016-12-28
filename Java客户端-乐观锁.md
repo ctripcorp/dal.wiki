@@ -39,6 +39,7 @@ Version用于乐观锁更新。当更新操作执行的时候，version对应的
 第一个是基于时间戳的，第二个是基于int的
 
 注意：例子是直接调用的底层API，目的只是验证版本是否起效。实际运行时只用通过生成的dao里面的batchUpdate或update来完成即可
+
     @Test
     public void testUpdatableWithVersion() throws SQLException {
         BatchUpdateTask<UpdatableVersionModel> test = new BatchUpdateTask<>();
