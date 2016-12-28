@@ -1,5 +1,5 @@
 # 简介
-本wiki说明SqlBuilder在Dal Java Client中如何支持可以为null的参数。
+本wiki说明SqlBuilder在Dal Java Client里面的功能。包括支持的操作和支持参数可以为null。
 
 为什么要支持这种做法请参考Support generate sql with possible null parameter
 
@@ -104,3 +104,9 @@
          
         Assert.assertEquals(expect_sql, sql);
     }
+
+# 支持查询部分字段
+适用版本：1.6.0以上
+Dal基于单表的查询操作主要通过SelectSqlBuilder完成。在1.6.0之前的版本可以查询的字段只支持两种模式。要么全部的表字段都查询，要么只能查询一个指定的字段。这种做法在实际使用中不太方便。从1.6.0版本开始，用户可以通过如下API指定任意个数的字段：
+
+    public SelectSqlBuilder select(String ...fieldName)
