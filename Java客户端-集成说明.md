@@ -45,7 +45,7 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 ## 手工安装
 从最新的dal client relase目录下载dal client对应的文件，手工安装到本地或公司的nexus仓库
 
-[1.5.0版本](https://github.com/ctripcorp/dal/tree/mvn-repo/com/ctrip/platform/dal-client/1.5.0)
+[最新正式版本](https://github.com/ctripcorp/dal/tree/mvn-repo/com/ctrip/platform/dal-client/1.6.1)
 
 假定copy到本地D:\dal目录下，depoly到公司的nexus repo参考命令如下
 
@@ -60,36 +60,29 @@ Install到本地repo的参考命令如下：
 
 部署可以参考上面的命令，或者修改这个[部署dal-client模板](https://github.com/ctripcorp/dal/blob/master/doc/deploy-client.bat.tpl)。这个命令假设pom在项目根目录，生成的结果在target目录
 
-请
-
-# 添加DAL Client 依赖
-
-    <dependency>
-        <groupId>com.ctrip.platform</groupId>
-        <artifactId>dal-client</artifactId>
-        <version>1.5.0</version>
-    </dependency>
-
-## 注意
+### 注意
 
 1. DAL的编译依赖javax.servlet和javax.servlet-api，如果没有请看下面的安装介绍
 2. DAL已经包含了对稳定版本SqlServer和Mysql驱动jar的引用，请用户不要自行引用其他版本的驱动
 3. DAL使用tomcat-jdbc 7.0.52版本，请不要自己额外配置该依赖，以免发生冲突而产生问题
 
-### javax.servlet和javax.servlet-api依赖安装
-如果用户的公司nexus
+### 安装依赖
+DAL依赖一些第三方库。如果用户缺乏相关依赖，可能会导致无法编译或运行。用户可以自行搜索并安装到本地或公司的nexus repo。为了方便大家使用，我们对用到的部分容易缺失的依赖提供备份：
 
-### Microsoft JDBC Drivers依赖安装
+[依赖目录](https://github.com/ctripcorp/dal/tree/master/doc/dependency)
+
+下面以Microsoft JDBC Drivers为例介绍如何安装依赖，其他依赖可以按照同样做法安装：
+
 DAL对MS Sqlserver的依赖可能很多公司没有。需要自己安装到本地或公司的nexus repo。
 可以直接去微软网站下载4.0.2206版本
 
 [Microsoft JDBC Drivers 6.0, 4.2, 4.1, and 4.0 for SQL Server](https://www.microsoft.com/en-us/download/details.aspx?displaylang=en&id=11774)
 
-DAL在doc里面也提供版本：
+DAL也提供备份版本：
 
-[sqljdbc-4.0.2206.jar](https://github.com/ctripcorp/dal/blob/master/doc/sqljdbc-4.0.2206.jar)
+[sqljdbc-4.0.2206.jar](https://github.com/ctripcorp/dal/blob/master/doc/dependency/sqljdbc-4.0.2206.jar)
 
-[sqljdbc-4.0.2206.pom](https://github.com/ctripcorp/dal/blob/master/doc/sqljdbc-4.0.2206.pom)
+[sqljdbc-4.0.2206.pom](https://github.com/ctripcorp/dal/blob/master/doc/dependency/sqljdbc-4.0.2206.pom)
 
 假定copy到本地D:\目录下，deploy到公司repo的参考命令如下
 
@@ -98,6 +91,14 @@ DAL在doc里面也提供版本：
 Install到本地repo的命令如下：
 
     mvn install:install-file -DgroupId=com.microsoft.sqlserver -DartifactId=sqljdbc -Dversion=4.0.2206 -Dpackaging=jar -Dfile=d:\sqljdbc-4.0.2206.jar
+
+# 添加DAL Client 依赖
+
+    <dependency>
+        <groupId>com.ctrip.platform</groupId>
+        <artifactId>dal-client</artifactId>
+        <version>1.5.0</version>
+    </dependency>
 
 # 复制配置文件
 将所有生成的dal.xml, datasource.xml copy到项目的resource目录。
