@@ -13,6 +13,7 @@ Version用于乐观锁更新。当更新操作执行的时候，version对应的
 ## 缺省版本递增
 
 如果没有指定version字段不能更新，则在更新的时候DAL会自动更新版本。整形为加1操作，时间戳为获取数据库的时间戳
+
     @Column(name="last_changed")
     @Type(value=Types.TIMESTAMP)
     @Version
@@ -21,6 +22,10 @@ Version用于乐观锁更新。当更新操作执行的时候，version对应的
 # 数据库触发递增
 
 如果数据库本身设置了更新的触发器能自动更新版本自动，则可以通过指定@Column里面的updatable=false来取消自动更新。
+
+### 注意
+版本为1.6.0，1.6.1的updatable仅仅当Version存在的情况下才有效。未来版本会单独使用.
+
     @Column(name="version", updatable=false)
     @Type(value=Types.INTEGER)
     @Version
@@ -29,6 +34,10 @@ Version用于乐观锁更新。当更新操作执行的时候，version对应的
 # 版本值初始化
 
 如果希望插入的时候也使用数据库的缺省值或触发器，可以通过指定@Column里面的insertable=false来在插入操作中去掉version字段。否则需要用户自己给版本赋值
+
+### 注意
+insertable可以单独使用
+
     @Column(name="last_changed", insertable=false)
     @Type(value=Types.INTEGER)
     @Version
