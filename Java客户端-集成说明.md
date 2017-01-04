@@ -56,7 +56,7 @@ Install到本地repo的参考命令如下：
     mvn install:install-file -DpomFile=D:\dal\pom.xml -Dfile=D:\dal\dal-client-1.5.0.jar
 
 ## 从源代码生成
-下载dal client的原代码，直接mvn install即可
+下载dal client的原代码，直接mvn install即可。如果缺乏需要的依赖，请参考下面的安装依赖部分。
 
 部署可以参考上面的命令，或者修改这个[部署dal-client模板](https://github.com/ctripcorp/dal/blob/master/doc/deploy-client.bat.tpl)。这个命令假设pom在项目根目录，生成的结果在target目录
 
@@ -72,8 +72,12 @@ Install到本地repo的参考命令如下：
 
 ## 注意
 
-1. DAL已经包含了对稳定版本SqlServer和Mysql驱动jar的引用，请用户不要自行引用其他版本的驱动
-2. DAL使用tomcat-jdbc 7.0.52版本，请不要自己额外配置该依赖，以免发生冲突而产生问题
+1. DAL的编译依赖javax.servlet和javax.servlet-api，如果没有请看下面的安装介绍
+2. DAL已经包含了对稳定版本SqlServer和Mysql驱动jar的引用，请用户不要自行引用其他版本的驱动
+3. DAL使用tomcat-jdbc 7.0.52版本，请不要自己额外配置该依赖，以免发生冲突而产生问题
+
+### javax.servlet和javax.servlet-api依赖安装
+如果用户的公司nexus
 
 ### Microsoft JDBC Drivers依赖安装
 DAL对MS Sqlserver的依赖可能很多公司没有。需要自己安装到本地或公司的nexus repo。
