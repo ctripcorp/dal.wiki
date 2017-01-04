@@ -67,18 +67,17 @@ Install到本地repo的参考命令如下：
 3. DAL使用tomcat-jdbc 7.0.52版本，请不要自己额外配置该依赖，以免发生冲突而产生问题
 
 ### 安装依赖
-DAL依赖一些第三方库。如果用户缺乏相关依赖，可能会导致无法编译或运行。用户可以自行搜索并安装到本地或公司的nexus repo。为了方便大家使用，我们对用到的部分容易缺失的依赖提供备份：
+DAL依赖一些第三方库。如果用户缺乏相关依赖，可能会导致无法编译或运行。例如MS Sqlserver的依赖很多公司可能就没有。用户可以自行搜索并安装到本地或公司的nexus repo。为了方便大家使用，我们对用到的部分容易缺失的依赖提供备份：
 
 [依赖目录](https://github.com/ctripcorp/dal/tree/master/doc/dependency)
 
 下面以Microsoft JDBC Drivers为例介绍如何安装依赖，其他依赖可以按照同样做法安装：
 
-DAL对MS Sqlserver的依赖可能很多公司没有。需要自己安装到本地或公司的nexus repo。
-可以直接去微软网站下载4.0.2206版本
+首先获得依赖文件。用户可以直接去微软网站下载4.0.2206版本
 
 [Microsoft JDBC Drivers 6.0, 4.2, 4.1, and 4.0 for SQL Server](https://www.microsoft.com/en-us/download/details.aspx?displaylang=en&id=11774)
 
-DAL也提供备份版本：
+也可以使用DAL提供的备份版本：
 
 [sqljdbc-4.0.2206.jar](https://github.com/ctripcorp/dal/blob/master/doc/dependency/sqljdbc-4.0.2206.jar)
 
@@ -93,7 +92,7 @@ Install到本地repo的命令如下：
     mvn install:install-file -DgroupId=com.microsoft.sqlserver -DartifactId=sqljdbc -Dversion=4.0.2206 -Dpackaging=jar -Dfile=d:\sqljdbc-4.0.2206.jar
 
 # 添加DAL Client 依赖
-请选择最新版本号
+请注意选择和本地编译或下载版本一致的版本号
 
     <dependency>
         <groupId>com.ctrip.platform</groupId>
