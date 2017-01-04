@@ -93,11 +93,12 @@ Install到本地repo的命令如下：
     mvn install:install-file -DgroupId=com.microsoft.sqlserver -DartifactId=sqljdbc -Dversion=4.0.2206 -Dpackaging=jar -Dfile=d:\sqljdbc-4.0.2206.jar
 
 # 添加DAL Client 依赖
+请选择最新版本号
 
     <dependency>
         <groupId>com.ctrip.platform</groupId>
         <artifactId>dal-client</artifactId>
-        <version>1.5.0</version>
+        <version>1.6.1</version>
     </dependency>
 
 # 复制配置文件
