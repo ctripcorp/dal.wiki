@@ -90,9 +90,15 @@
 
     public int[] update(DalHints hints, List<Person> daoPojos) throws SQLException
 
-批量删除操作。返回每条实体影响行数
+批量更新操作。返回每条实体影响行数。注意不同版本的dal该行为不一样.
 
     public int[] batchUpdate(DalHints hints, List<Person> daoPojos) throws SQLException
+
+### 版本1.5.0
+批量更新，如果记录字段为null，则会更新该字段为null。这与但他更新的模式不同。
+
+### 版本1.6.x
+与单条更新的行为一致。缺省情况下，如果字段为空，则用该字段的数据库现有值代替。该行为可以被updateNullField hint取消
 
 # DalTableDao增删改API返回值
 由于具体的增删改操作的方式，对应的数据库和连接设置上面的不同，每种操作相应的返回值也不一样，详细说明如下
