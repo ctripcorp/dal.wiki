@@ -1,9 +1,85 @@
 # 简介
 
- 对于需要事物支持的包含复杂逻辑的数据库操作，可以包装在DalCommand接口里，然后调用DalClient接口提供的支持事物的方法
- 
-DalClient的execute方法使用事务来处理传入的DalCommand。用户需要实现DalCommand接口，并且将需要放在一个事务里面 的逻辑包含在里面。
-同时还支持传入DalCommand list来实现事务逻辑的合理划分和聚合。list中的所有DalCommand都将处于同一个事务里面
+使用事务在携程这样规模的系统里面是普遍不推荐的。现在主流的开发方式是去事务，并通过其他手段保证数据的最终一致性。每次要使用事务之前应该先研究一下有没有非事务的替代解决方案。
+
+我们希望把事务接口设计的尽可能方便使用，但我们也不鼓励用户滥用事务。因为滥用事务最终会导致系统性能大幅下降。
+
+为了从设计上支持这种思想，DAL提供DalCommand接口来让用户封装事务逻辑。DalCommand设计为一个函数式接口。这种设计可以引导用户把事务相关代码从其业务类代码中抽取出来，以便单独维护从而提高代码质量。  
+
+DalCommand接口仅包含一个execute方法，用户只要把事务中要执行的逻辑放在该方法里即可：
+
+    /**
+     * Wrapper for all the transaction operation. All the actions executed in 
+     * the execute method will be executed in one transaction.
+     * @author jhhe
+     */
+    public interface DalCommand {
+        /**
+         * Execute in same local transaction
+         * @param client
+         * @return true if going to next command, false if stop and commit
+         * @throws SQLException for roll back
+         */
+        boolean execute(DalClient client) throws SQLException;
+    }
+
+事务代码可以包含任意的复杂数据库操作，这些操作既可以是直接调用生成的DAO方法，也可以调用传入的DalClient接口提供的方法，后者仅仅是作为一种方便的应急或替代手段，本身不推荐使用。
+
+用户提供的事务代码无需关心事务的开始与结束，DAL框架会自动完成这些通用的事务性操作。如果事务执行中没有异常抛出，则事务会自动commit，否则会自动rollback。
+
+调用事务的方式是将实现的DalCommand传入DalClient的execute方法里面。 
+
+    /**
+     * Execute customized command in the transaction.
+     * 
+     * @param command Callback to be executed in a transaction
+     * @param hints Additional parameters that instruct how DAL Client perform database operation.
+     * @throws SQLException when things going wrong during the execution
+     */
+    void execute(DalCommand command, DalHints hints) throws SQLException;
+
+为了支持事务逻辑的合理划分和聚合，防止过大，过长的事务代码，DAL支持DalCommand的组合执行方式。用户可以把一个大的事务逻辑通过不同的DalCommand分解为多个小的事务块，然后把它们放到一个list调用DalClient的execute方法，这样可以保证这些事务逻辑都在一个事务里面执行。
+
+    /**
+     * Execute list of commands in the same transaction. This is useful when you have several
+     * commands and you want to combine them in the flexible way.
+     * 
+     * @param commands Container that holds commands
+     * @param hints Additional parameters that instruct how DAL Client perform database operation.
+     * @throws SQLException when things going wrong during the execution
+     */
+    void execute(List<DalCommand> commands, DalHints hints) throws SQLException;
+
+# 接口实现指导
+
+事务是很重的数据库操作，需要开发人员认真对待。推荐的做法是创建一个DalCommand的public顶层实现类，并将事务逻辑放入里面。
+
+## 顶层类实现
+
+比如：
+`
+public class MyBizCommand implements DalCommand{
+    private MyBizDao dao;
+    private MyBizContext context;
+    
+    public MyBizCommand(MyBizContext context) throws SQLException {
+        dao = new MyBizDao();
+    }
+    
+    @Override
+    public boolean execute(DalClient client) throws SQLException {
+        try {
+            dao.insert(context.getPojoForInsert(), new DalHints());
+            dao.update(context.getPojoForUpdate(), new DalHints());
+            ...        
+            context.setValueForResponse(response);
+            dao.delete(context.getPojoForDelete(), new DalHints());
+        } catch (Throwable e) {
+            DalException.wrap("your message here.", e);
+        }
+        return false;
+    }
+}`
 
 # Transaction的提交和回滚
 
