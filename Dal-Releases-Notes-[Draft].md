@@ -3,7 +3,7 @@
 * [支持版本字段/乐观锁](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-%E4%B9%90%E8%A7%82%E9%94%81)
 * [提供提交和回滚的回调函数](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-%E4%BA%8B%E5%8A%A1%E5%A4%84%E7%90%86#transaction%E7%9A%84%E6%8F%90%E4%BA%A4%E5%92%8C%E5%9B%9E%E6%BB%9A)
 * [支持单表查询语句仅包含部分字段](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-SqlBuilder#%E6%9F%A5%E8%AF%A2%E5%AD%97%E6%AE%B5%E9%80%89%E6%8B%A9)
-* batchUpdate允许不更新空字段。缺省情况下，如果字段为空，则用该字段的数据库现有值代替。该行为可以被updateNullField hint取消。
+* [batchUpdate允许不更新空字段](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-%E6%A0%87%E5%87%86DAO%E7%AE%80%E4%BB%8B#%E7%89%88%E6%9C%AC16x)
 * 自动获取存储过程里面的所有过程结果。通过指定retrieveAllSpResults hint可以不用自定义获取参数就可以获得所有在SP执行过程中产生的查询与更新的中间结果。目前SqlServer的SET NO COUNT会导致无法返回更新值
 * 允许操作运行在指定的物理数据库上。通过指定designatedDatabase hint可以达到效果
 * 其他改进：允许用数据库关键字做表名；改进自动发现DAO名字的逻辑；去掉多余代码
