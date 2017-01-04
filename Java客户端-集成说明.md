@@ -47,7 +47,7 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 
 最新正式版本 [1.6.1](https://github.com/ctripcorp/dal/tree/mvn-repo/com/ctrip/platform/dal-client/1.6.1)
 
-假定copy到本地D:\dal目录下，depoly到公司的nexus repo参考命令如下
+以1.5.0版本为例，假定copy到本地D:\dal目录下，depoly到公司的nexus repo参考命令如下
 
     mvn deploy:deploy-file -DpomFile=D:\dal\pom.xml -Dfile=D:\dal\dal-client-1.5.0.jar -Dsources=D:\dal\dal-client-1.5.0-sources.jar -Djavadoc=D:\dal\dal-client-1.5.0-javadoc.jar -Durl=http://yourcorp.com:8081/nexus/content/repositories/release/ -DrepositoryId=nexus-releases
 
