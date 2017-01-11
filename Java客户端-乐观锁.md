@@ -47,54 +47,81 @@ insertable可以单独使用
 
 第一个是基于时间戳的，第二个是基于int的
 
-注意：例子是直接调用的底层API，目的只是验证版本是否起效。实际运行时只用通过生成的dao里面的batchUpdate或update来完成即可
-
     @Test
-    public void testUpdatableWithVersion() throws SQLException {
-        BatchUpdateTask<UpdatableVersionModel> test = new BatchUpdateTask<>();
+    public void testUpdatableWithVersionByDao() throws SQLException {
         DalParser<UpdatableVersionModel> parser = new DalDefaultJpaParser<>(UpdatableVersionModel.class, getDbName());
-        test.initialize(parser);
         DalTableDao<UpdatableVersionModel> dao = new DalTableDao<UpdatableVersionModel>(parser);
-         
+        
         DalHints hints = new DalHints();
-         
+        
         List<UpdatableVersionModel> pojos = dao.query("1=1", new StatementParameters(), new DalHints());
+        for(UpdatableVersionModel model: pojos){
+            model.setAddress("1122334455");//Old value is SH INFO
+            Timestamp t = model.getLastChanged();
+            t.setTime(t.getTime()+100);
+            model.setLastChanged(t);
+        }
+        
+        int[] result = dao.batchUpdate(hints, pojos);
+        assertArrayEquals(new int[]{0, 0 , 0}, result);
+        
+        pojos = dao.query("1=1", new StatementParameters(), new DalHints());
+        for(UpdatableVersionModel model: pojos)
+            assertEquals("SH INFO", model.getAddress());//Still old value because version is incorrect
+
+        // Now the right case
+        pojos = dao.query("1=1", new StatementParameters(), new DalHints());
         long[] oldVer = new long[3];
         int i = 0;
         for(UpdatableVersionModel model: pojos){
             model.setAddress("1122334455");
             oldVer[i++] = model.getLastChanged().getTime();
         }
-         
-        int[] result = test.execute(hints, test.getPojosFieldsMap(pojos));
+        
+        result = dao.batchUpdate(hints, pojos);
         assertArrayEquals(new int[]{1, 1, 1}, result);
+
         pojos = dao.query("1=1", new StatementParameters(), new DalHints());
         i = 0;
         for(UpdatableVersionModel model: pojos){
             assertEquals("1122334455", model.getAddress());
             Assert.assertTrue(oldVer[i++] <= model.getLastChanged().getTime());
         }
-    }
-     
+    }     
+
     @Test
-    public void testUpdatableWithIntVersion() throws SQLException {
-        BatchUpdateTask<UpdatableIntVersionModel> test = new BatchUpdateTask<>();
+    public void testUpdatableWithIntVersionByDao() throws SQLException {
         DalParser<UpdatableIntVersionModel> parser = new DalDefaultJpaParser<>(UpdatableIntVersionModel.class, getDbName());
-        test.initialize(parser);
         DalTableDao<UpdatableIntVersionModel> dao = new DalTableDao<>(parser);
-         
+        
         DalHints hints = new DalHints();
-         
-        Integer[] oldValue = new Integer[3];
+        
         List<UpdatableIntVersionModel> pojos = dao.query("1=1", new StatementParameters(), new DalHints());
         int i = 0;
         for(UpdatableIntVersionModel model: pojos){
             model.setAddress("1122334455");
+            model.setTableIndex(-1);// Make the version incorrect
+        }
+        
+        int[] result = dao.batchUpdate(hints, pojos);
+        assertArrayEquals(new int[]{0, 0, 0}, result);
+        
+        pojos = dao.query("1=1", new StatementParameters(), new DalHints());
+        for(UpdatableIntVersionModel model: pojos)
+            assertEquals("SH INFO", model.getAddress());//Still old value because version is incorrect
+
+        // Now the right case
+        Integer[] oldValue = new Integer[3];
+        pojos = dao.query("1=1", new StatementParameters(), new DalHints());
+        i = 0;
+        for(UpdatableIntVersionModel model: pojos){
+            model.setAddress("1122334455");
             oldValue[i++] = model.getTableIndex();
         }
-         
-        int[] result = test.execute(hints, test.getPojosFieldsMap(pojos));
+        
+        result = dao.batchUpdate(hints, pojos);
         assertArrayEquals(new int[]{1, 1, 1}, result);
+
         pojos = dao.query("1=1", new StatementParameters(), new DalHints());
         i = 0;
         for(UpdatableIntVersionModel model: pojos) {
