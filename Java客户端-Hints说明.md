@@ -138,6 +138,29 @@ DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
 定义当前执行的SQL是否属于敏感语句。如果设置，在记录log的时候会把SQL替换为一个星号" * " . 如果需要设置参数的敏感性，需要调用StatementParameters.setSensitive()方法族，设置后，参数在log里面也会被替换为一个星号" * " 。注意敏感设置和加密是两个不同的概念，可以即敏感又加密。
 
 `hints.set(DalHintEnum.sensitive);`
+## excludedColumns
+Since dal-cleint 1.6.2
+
+Columns that will be excluded for update
+
+针对标准DAO单表更新操作，给定的字段将不会被更新。支持batchUpdate和update。可以和includedColumns配合使用。excludedColumns的优先级更高
+    
+    int[] result = dao.batchUpdate(new DalHints().exclude("dbIndex"), pojos);
+## includedColumns
+
+Since dal-cleint 1.6.2
+
+Columns that will be included for update
+
+针对标准DAO单表更新操作，给定的字段被更新，没出现的字段将被忽略。支持batchUpdate和update。
+
+    int[] result = dao.batchUpdate(new DalHints().include("address", "quantity"), pojos);
+
+可以和excludedColumns配合使用。excludedColumns的优先级更高
+
+    DalHints hints = new DalHints().exclude("dbIndex").include("quantity", "dbIndex", "address");
+    int[] result = dao.batchUpdate(hints, pojos);
+
 # 数据库或表的shard相关
 ## shard
 通过直接指定shard id的方式决定数据库操作针对哪个shard
