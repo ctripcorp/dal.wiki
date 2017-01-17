@@ -138,6 +138,56 @@ DefaultResultCallback是DAL提供的缺省callback实现，可以参考或使用
 定义当前执行的SQL是否属于敏感语句。如果设置，在记录log的时候会把SQL替换为一个星号" * " . 如果需要设置参数的敏感性，需要调用StatementParameters.setSensitive()方法族，设置后，参数在log里面也会被替换为一个星号" * " 。注意敏感设置和加密是两个不同的概念，可以即敏感又加密。
 
 `hints.set(DalHintEnum.sensitive);`
+## retrieveAllSpResults
+Since 1.6.0
+
+通过指定retrieveAllSpResults hint可以不用自定义获取参数就可以获得所有在SP执行过程中产生的查询与更新的中间结果。如果SqlServer的SET NO COUNT会导致无法返回更新值
+
+    //auto get all result parameters store procedure
+    private static final String CREATE_MULTIPLE_RESULT_SP_SQL = "CREATE PROCEDURE MULTIPLE_RESULT_SP_SQL("
+            + "dal_id int,"
+            + "quantity int,"
+            + "type smallint,"
+            + "INOUT address VARCHAR(64))"
+            + "BEGIN UPDATE dal_client_test "
+            + "SET quantity = quantity, type=type, address=address "
+            + "WHERE id=dal_id;"
+            + "SELECT ROW_COUNT() AS result;"
+            + "SELECT 1 AS result2;"
+            + "UPDATE dal_client_test "
+            + "SET `quantity` = quantity + 1, `type`=type + 1, `address`='aaa';"
+            + "SELECT 'abc' AS result3, 456 AS count2;"
+            + "SELECT * from dal_client_test;"
+            + "SELECT 'output' INTO address;"
+            + "END";
+    /**
+     * Test the call function with retrieveAllResultsFromSp parameters
+     * @throws SQLException
+     */
+    @Test
+    public void callTestWithAutoParameters() throws SQLException{
+        String callSql = "call " + MULTIPLE_RESULT_SP_SQL + "(?,?,?,?)";
+        StatementParameters parameters = new StatementParameters();
+        parameters.set("dal_id", Types.INTEGER, 1);
+        parameters.set("quantity", Types.INTEGER, 10);
+        parameters.set("type", Types.SMALLINT, 3);
+        //parameters.set("address", Types.VARCHAR, "SZ INFO");
+        parameters.registerInOut("address", Types.VARCHAR, "SZ INFO");
+         
+        DalHints hints = new DalHints().retrieveAllResultsFromSp();
+        Map<String, ?> res = client.call(callSql, parameters, hints);
+        System.out.println(res);
+        Assert.assertTrue(null != res);
+        Assert.assertEquals(6, res.size());
+        Assert.assertTrue(res.containsKey("address"));
+        Assert.assertEquals("output", res.get("address"));
+        Assert.assertEquals("output", parameters.get("address", ParameterDirection.InputOutput).getValue());
+         
+        List<ClientTestModel> models = this.queryModelsByIds(1);
+        Assert.assertEquals(1, models.size());
+        Assert.assertEquals("aaa", models.get(0).getAddress());
+    }
+
 ## excludedColumns
 Since dal-cleint 1.6.2
 
