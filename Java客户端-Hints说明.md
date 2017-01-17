@@ -88,7 +88,9 @@ Columns that will be included for query。用于在查询操作中指定希望�
 ## ignoreMissingFields
 Since dal-cleint 1.6.2
 
-If it is OK to allow some column not defined in pojo
+If it is OK to allow some column not defined in pojo. 
+
+决定如果查询出来的列没有对应的实体属性是否报错
 
     hints = new DalHints().ignoreMissingFields();
     ret = findFreeFirstMissingFields(name, cityIds, hints.inShard(1));
