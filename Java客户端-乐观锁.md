@@ -24,7 +24,7 @@ Version用于乐观锁更新。当更新操作执行的时候，version对应的
 如果数据库本身设置了更新的触发器能自动更新版本自动，则可以通过指定@Column里面的updatable=false来取消自动更新。
 
 ### 注意
-版本为1.6.0，1.6.1的updatable仅仅当Version存在的情况下才有效。未来版本会单独使用.
+版本为1.6.0，1.6.1的updatable仅仅当Version存在的情况下才有效。1.6.2开始会单独使用.
 
     @Column(name="version", updatable=false)
     @Type(value=Types.INTEGER)
