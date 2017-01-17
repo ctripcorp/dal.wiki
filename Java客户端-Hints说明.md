@@ -49,6 +49,14 @@ Connection.TRANSACTION_SERIALIZABLE
 Connection.TRANSACTION_NONE 
 
 `hints.setIsolationLevel(Connection.TRANSACTION_REPEATABLE_READ);`
+## designatedDatabase
+Since 1.6.0
+
+允许用户指定操作执行于当前逻辑数据库下对应的某个物理数据库上。
+
+一般情况下，例如逻辑数据库L下面有3个物理数据库M1，M2，M3。数据库操作会随机选择其中某个执行，特殊情况下，如果用户希望在某个特定的数据库上执行，可以通过inDatabase方法设置designatedDatabase来实现。
+
+`new DalHints().inDatabase(M1)`
 # 结果集相关
 ## resultSetType
 指明查询结果集的类型。取值为ResultSet.TYPE_FORWARD_ONLY, ResultSet.TYPE_SCROLL_INSENSITIVE, or ResultSet.TYPE_SCROLL_SENSITIVE之一
