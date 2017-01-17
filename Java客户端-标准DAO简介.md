@@ -322,7 +322,7 @@ int[]数组，数组长度等于daoPojos的长度，数组元素值为对daoPojo
 * updatable：是否可以更新[since 1.6.0]
 
 ## Version
-标明当前字段为版本字段。
+标明当前字段为版本字段。可以参考[乐观锁](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-%E4%B9%90%E8%A7%82%E9%94%81)
 
 ## Sensitive
 标明对应字段是否为敏感字段。如果是敏感字段，生成log的时候，其对应的值会用“*”代替
