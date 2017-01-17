@@ -44,5 +44,7 @@ DAL Client由DAL Core Team维护。DAL Core Team负责维护Code generator，DAL
 ## 关于代码贡献
 由于DAL的为数据库操作相关框架，为了保证质量，我们所有的功能和改动都会经过大量自动和人工测试。考虑到测试的复杂性，目前我们暂时不接受外部的代码贡献。如果有很好的想法，可以与我们邮件联系，如果我们觉得合适，会响应Pull request。尽请谅解
 
+## 版本历史
+[版本发布](https://github.com/ctripcorp/dal/wiki/Releases-Notes)
 ## 技术支持
 ![tech support](https://github.com/ctripcorp/dal/blob/master/doc/Tech_Support_QQ.png)
