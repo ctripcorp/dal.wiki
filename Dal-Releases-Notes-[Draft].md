@@ -2,8 +2,8 @@
 日期：2016-12-22
 * [@Column的属性updatable现在可以单独使用。如果updatable=false，该字段将不参加更新操作](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-%E4%B9%90%E8%A7%82%E9%94%81)
 * [添加excludedColumns和includedColumns两种hints。方便更新时指定字段范围。两者可以同时生效，excludedColumns优先级更高。excludedColumns里面的column一定会被去掉，即使其包含在includedColumns。]
-* [支持partialQuery hints。设置以后，对于单表操作将只查询和映射给定的字段；对于自定义的sql，将按照原始的查询语句查询但只映射给定的字段]
-* [支持ignoreMissingFields hints：如果查询出来的列没有对应的实体属性是否报错]
+* [支持partialQuery hints。设置以后，对于单表操作将只查询和映射给定的字段；对于自定义的sql，将按照原始的查询语句查询但只映射给定的字段](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-Hints%E8%AF%B4%E6%98%8E#partialquery)
+* [支持ignoreMissingFields hints：如果查询出来的列没有对应的实体属性是否报错](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-Hints%E8%AF%B4%E6%98%8E#ignoremissingfields)
 
 # Java客户端1.6.1
 日期：2016-12-22
