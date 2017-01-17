@@ -70,6 +70,24 @@ Connection.TRANSACTION_NONE
 设置resultset最多只返回的行数
 
 `hints.set(DalHintEnum.maxRows, 3000);`
+## partialQuery
+Since dal-cleint 1.6.2
+
+Columns that will be included for query。用于在查询操作中指定希望获得的部分字段。
+
+设置以后，对于单表操作将只查询和映射给定的字段；对于自定义的sql，将按照原始的查询语句查询但只映射给定的字段
+
+单表例子
+`test = client.queryFirst("1=1", new StatementParameters(), new DalHints().partialQuery("Name","CountryID").inShard(1).inTableShard(1));`
+自定义例子
+`return (FreeEntityPojo) queryDao.query(builder, parameters,
+                hints.partialQuery("PeopleID", "Name", "CityID"));`
+## ignoreMissingFields
+Since dal-cleint 1.6.2
+If it is OK to allow some column not defined in pojo
+
+    hints = new DalHints().ignoreMissingFields();
+    ret = findFreeFirstMissingFields(name, cityIds, hints.inShard(1));
 # 操作相关
 # continueOnError
 当对多个entity进行CUD操作的时候，决定是否在某个更新出错的时候继续对剩下的entity进行操作。但对批处理的无效。
