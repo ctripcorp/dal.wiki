@@ -45,7 +45,7 @@ DAL提供代码生成器来生成DAO代码和相应的配置文件。如非必�
 ## 手工安装
 从最新的dal client relase目录下载dal client对应的文件，手工安装到本地或公司的nexus仓库
 
-最新正式版本 [1.6.1](https://github.com/ctripcorp/dal/tree/mvn-repo/com/ctrip/platform/dal-client/1.6.1)
+最新正式版本 [1.6.2](https://github.com/ctripcorp/dal/tree/mvn-repo/com/ctrip/platform/dal-client/1.6.2)
 
 以1.5.0版本为例，假定copy到本地D:\dal目录下，depoly到公司的nexus repo参考命令如下
 
