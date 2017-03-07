@@ -45,3 +45,5 @@
 `dict.Add("0", new List<String> { "0" });    //Value可以是任意值`
 
 `hints.Add(DALExtStatementConstant.SHARD_TABLE_DICT, dict);`
+
+* 调用任意支持hints参数的重载方法即可
