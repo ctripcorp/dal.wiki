@@ -20,7 +20,7 @@
 
 ## Table Sharding
 ![](https://github.com/ctripcorp/dal/blob/master/doc/csharp_dal_sharding_table.png)
-`shardingStrategy="class=Arch.Data.DbEngine.Sharding.ModShardingStrategy;column=ID;mod=2;shardByTable=true">`
+`shardingStrategy="class=Arch.Data.DbEngine.Sharding.ModShardingStrategy;column=ID;mod=2;shardByDB=false;shardByTable=true">`
 
 **shardingStrategy属性详解**：
 * class:同上；
