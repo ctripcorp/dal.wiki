@@ -12,6 +12,11 @@
 * mod:模值，索引从0开始，用于取模分片策略，必须与所配置的数据库数量相符，与sharding属性有依赖关系；
 * shardByDB:在分库模式下，请设置为true，默认值为false；
 
+**手动指定DB分片**
+`IDictionary hints = new Dictionary<String, Object>();`
+`hints.Add(DALExtStatementConstant.SHARDID, "0");    //Value可以是任意值`
+* 调用任意支持hints参数的重载方法即可
+
 ## Table Sharding
 ![](https://github.com/ctripcorp/dal/blob/master/doc/csharp_dal_sharding_table.png)
 `shardingStrategy="class=Arch.Data.DbEngine.Sharding.ModShardingStrategy;column=ID;mod=2;shardByTable=true">`
@@ -22,5 +27,10 @@
 * mod:同上；
 * shardByTable：在分表模式下，请设置为true，默认值为false；
 * 在分表模式下，除了需要如上配置外，还需要把实体的Table特性改为类似于[Table(Name = "TableName_{0}")]这样，即在表名后加上_{0}后缀；
+
+**手动指定Table分片**
+`IDictionary hints = new Dictionary<String, Object>();`
+`hints.Add(DALExtStatementConstant.TABLEID, "0");    //Value可以是任意值`
+* 调用任意支持hints参数的重载方法即可
 
 ## DB-Table Sharding
