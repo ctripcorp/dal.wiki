@@ -39,6 +39,9 @@
 **手动指定DB-Table分片**
 
 `IDictionary hints = new Dictionary<String, Object>();`
+
 `IDictionary<String, IList<String>> dict = new Dictionary<String, IList<String>>();`
+
 `dict.Add("0", new List<String> { "0" });    //Value可以是任意值`
+
 `hints.Add(DALExtStatementConstant.SHARD_TABLE_DICT, dict);`
