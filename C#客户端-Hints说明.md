@@ -69,7 +69,7 @@
 
 `IDictionary<String, IList<String>> dict = new Dictionary<String, IList<String>> { { "0", new List<String> { "0", "1" } } };`
 
-`hints.Add(DALExtStatementConstant.TABLE_IDS, dict);`
+`hints.Add(DALExtStatementConstant.SHARD_TABLE_DICT, dict);`
 
 ## Shard Column Value
 * 在Sharding模式下，指定Shard Column的值，Dal Client会根据当前Sharding策略自动计算出实际的Shard Id或Table Id
