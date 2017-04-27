@@ -1,15 +1,14 @@
 # Java客户端1.7.0
 日期：2017-4-21
-* [UpdatableEntity, 支持对字段更新标记的操作。更新时，只有被标记为修改过的字段才会被包括进更新语句](#)
-* DalQueryDao支持复杂entity映射
-* batchInsert优化。如果某个字段在所有的pojo里面都是null，则插入语句不包括该字段。这样运行对应字段设置为数据库缺省值
+* [UpdatableEntity, 支持对字段更新标记的操作。更新时，只有被标记为修改过的字段才会被包括进更新语句](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-UpdatableEntity)
+* DalQueryDao支持复杂entity映射。不仅仅是简单的包装类型，也支持生成的entity类型
+* batchInsert优化。如果某个字段在所有的pojo里面都是null，则插入语句不包括该字段。这样允许将对应的空字段设置为数据库缺省值，而不是强制为null
 * SelectSqlBuilder支持多个order by语句
-* 更新MS SqlServer driver版本
+* 更新MS SqlServer driver版本到mssql-jdbc 6.1.0.jre7
 * 修正多主键查询时主键顺序错乱
-* 修正HA逻辑
+* 修正HA逻辑。将retry和failoevr对应的error code都做failover处理。以与c#HA保持一致
 * 完善DalObjectRowMapper。支持Short,Byte,Integer,Long,Float,Double和Timstamp的准确数据类型映射
 * 支持Oracle。已经测试过所有的DalTableDao和DalQueryDao API。Code Gen将在未来支持对数据库的识别，字段类型的映射，实体类和配置的生成
-
 
 # Java客户端1.6.2
 日期：2017-1-17
