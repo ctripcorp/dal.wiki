@@ -5,6 +5,11 @@
 2. 传入特殊参数，例如排序器
 3. 传出特殊返回值，例如自增id
 
+# 注意
+
+DalHints会保留DAL处理的上下文或中间数据，为线程不安全对象。DalHints不应该作为静态或共享变量在不同调用或线程中共用。每次调用DAL的API的时候，请重新生成DalHints的实例。
+
+# 使用方式
 可用的Dal Hint定义在DalHintEnum，一般通过
 
 `hints.set(DalHintEnum.timeout, 1000);`
