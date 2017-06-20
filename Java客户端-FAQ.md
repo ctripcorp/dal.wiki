@@ -4,6 +4,33 @@
 ## 如果自己写的查询语句只包含部分列，在这种情况下DalTableDao是否支持基于原来的Entity定义的ORM
 目前不支持。如果希望对部分列作访问，请通过自定义的方式构建查询dao和entity。不支持的原因是在实际生产环境，如果不知道到底哪些列存在，要获得准确信息需可能要访问数据库，造成额外开销；并且这种情况下ORM不好处理，并且效率低下；而且针对不同查询结构使用相同的entiry非常容易造成误解。Dal后继版本可能会考虑支持，但要通过hints明确指示。
 
+## DAL连接MYSQL报告WARN
+Wed May 03 16:16:02 CST 2017 WARN: Establishing SSL connection without server's identity verification is not recommended. According to MySQL 5.5.45+, 5.6.26+ and 5.7.6+ requirements SSL connection must be established by default if explicit option isn't set. For compliance with existing applications not using SSL the verifyServerCertificate property is set to 'false'. You need either to explicitly disable SSL by setting useSSL=false, or set useSSL=true and provide truststore for server certificate verification. 
+
+这个请忽略掉，对使用没有影响。
+
+## 数据库连接报错
+
+错误信息类似：
+
+com.mysql.jdbc.exceptions.jdbc4.MySQLNonTransientConnectionException: No operations allowed after connection closed.
+
+com.mysql.jdbc.exceptions.jdbc4.CommunicationsException: Communications link failure
+
+com.mysql.jdbc.exceptions.jdbc4.CommunicationsException: Communications link failure
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+
+或者
+
+com.ctrip.platform.dal.exceptions.DalException: Can not get connection from DB XXX
+这是由于数据库的连接断掉了。原因一般是：
+
+* 用户的数据库操作超时了。目前超时缺省是60s。超过60s，连接池会释放掉连接，会调用连接的disconnect操作。
+        请优化数据库操作，尽量避免超时。可以把一个大的数据库操作分解为几个小的，保证每个都不超时
+        如果无法优化操作，请延长超时时间。具体办法参考下面的如何设置数据库超时
+* 这是由于该应用服务器没有访问报错DB的权限。一般是网段不通，请联系DBA和ops了解确切原因。可能某些网段不允许访问数据库所在网段。
+* 或者如果时间是临晨或半夜，则有可能是数据库在维护导致短时间无法访问
+
 ## 使用BigDecimal字段报错
 
   　com.microsoft.sqlserver.jdbc.SQLServerException: Error converting data type nvarchar to decimal
@@ -99,6 +126,72 @@ Replace into 根据KEY或一个UNIQUE索引来确定记录是否已经存在，�
 
 通过修改数据源配置文件datasource.xml中对应DB的option属性，追加zeroDateTimeBehavior=convertToNull即可解决此问题。
 
+## com.ctrip.platform.dal.exceptions.DalException: Unknown Exception, caused by: 不支持从 UNKNOWN 到 DATE 的转换。
+
+请检查传入的Date类型的参数其class是否是java.util.Date.如果是，请用java.sql.Date转换：new java.sql.Date(startDate.getTime());
+
+    public int getByDataChangeLastTime(Date startDate) throws SQLException {
+        String sql = "select top 1 id from all_types with (nolock) where DateTimeCol >= ? order by id asc";
+        DalHints hints = new DalHints();
+        StatementParameters parameters = new StatementParameters();
+        parameters.set(1, Types.DATE, startDate);
+    //        parameters.set(1, Types.DATE, new java.sql.Date(startDate.getTime()));
+        hints = DalHints.createIfAbsent(hints);
+        return queryDao.queryFirst(sql, parameters, hints, Integer.class);
+    }
+
+## SqlServer datetime字段存储时发现数值与传入的不符
+
+这个是由于sql server datetime这个类型存在精度问题。可以使用datetime2(3)，精确到毫秒，最多到datetime(7)
+
+http://www.cnblogs.com/naran/archive/2012/07/24/2607400.html
+
+## 如何设置数据库超时
+
+在datasource.xml里面设置removeAbandonedTimeout：超时设置，单位秒
+
+或者针对特定的dao方法可以调用DalHInts.timeout(second)
+
+## 如何设置MySql自动截断超长的字符串
+
+在datasource.xml里面添加jdbcCompliantTruncation=false的option。注意，如果数据库方面设置了STRICT_TRANS_TABLES，则该配置无效。请参考MySql的官方说明：
+
+    jdbcCompliantTruncation
+
+    Should the driver throw java.sql.DataTruncation exceptions when data is truncated as is required by the JDBC specification when connected to a server that supports warnings (MySQL 4.1.0 and newer)? This property has no effect if the server sql-mode includes STRICT_TRANS_TABLES.
+
+    Default: true
+    Since version: 3.1.2
+
+## java.sql.SQLException: Incorrect string value: '\xF0\x9F\x98\x9C\xE3\x80...' 错误，
+
+由于传入的字符是UTF8MB4导致的。当前的DAL客户端已经支持。但需要数据库方面修改字符集。
+
+与MYSQL DBA沟通得知是字符集的问题，是由于MYSQL默认的UTF8不支持4位UTF8，需要提事件把数据库或表的字符集转为utf8-mb4，
+
+并且需要设置MYSQL实例的字符集，这样才能对应用透明调用。（转换会锁表且需要重启实例，事前需要评估应用是否可承担这样的风险）
+
+java版本在mysql的bug库找到一个Connector / J关于utf8mb4的待解决bug.
+
+http://bugs.mysql.com/bug.php?id=78902
+
+DAL的Jar升级到1.0.1.4或最新版可以解决，之前使用的MYSQL的驱动有BUG，需要把驱动升级到5.1.38
+
+如果还不行，在database.xml里面添加initSql=“set names 'utf8mb4';”
+
+## SQL Server使用 insert with keyHolder报错com.microsoft.sqlserver.jdbc.SQLServerException: 已生成用于更新的结果集。
+
+这是微软的JDBC driver不支持这种方式。可以用不带KeyHolder的insert（hints， pojos）代替原来的方法
+
+## 如果SQL中有名字重复的字段，生成的代码有问题。
+
+需要使用AS指定不同的名字
+
+## Update数据不进去
+
+* 如果发现影响行数是0，请检查是否设置了主键。
+* 如果影响行数不是0，请检查生成的entity里面对应的字段是否updatable为false。例如@Column(name="last_changed", updatable=false)
+
 ## 生成的DAO里面调用包含BigDecimal的操作报错？
 请注意传入的BigDecimal的小数部位长度要和数据库里面定义的小数部位长度对应，如果超出定义的长度，会报告
 java.sql.BatchUpdateException: Error converting data type nvarchar to decimal.
@@ -134,12 +227,18 @@ option="rewriteBatchedStatements=true;allowMultiQueries=true"
 
 JVM分配的内存太小，在大数据量读写情况下会导致GC时间过长，造成交换机或数据库主动断掉链接
 
+## SQL Server Table-Valued Parameters是否支持？
+
+A: 暂不支持，建议用普通的SQL类型重写TVP参数的Store procedure
+
+http://social.msdn.microsoft.com/Forums/sqlserver/en-US/f7377f1c-f235-4870-b4a9-eab041fbd7b5/is-tablevalued-parameters-available-in-java-jdbc?forum=sqldatabaseengine
+
 ## insert，batchInsert和combinedInsert的区别
 DAL为插入多条数据提供了3个API，分别是insert，batchInsert和combinedInsert。区别如下：
 
-insert是根据传入的记录列表，按顺序一条条插入数据，每一条的成功与否和其它记录无关。在没有发生插入错误的情况下（错误的含义是发生Exception），传入的记录会执行插入操作。如果发生Exception，则停止后继插入，返回异常，已经成功的不受影响。可以通过设置hints.continueOnError来指示DAL忽略异常，从下一条继续插入。如果使用带有KeyHolder参数的insert操作，则当表的主键为自增ID时，会在KeyHolder里面返回主键
+insert是根据传入的记录列表，按顺序一条条插入数据，每一条的成功与否和其它记录无关。在没有发生插入错误的情况下（错误的含义是发生Exception），传入的记录会执行插入操作。如果发生Exception，则停止后续插入，返回异常，已经成功的不受影响。可以通过设置hints.continueOnError来指示DAL忽略异常，从下一条继续插入。如果使用带有KeyHolder参数的insert操作，则当表的主键为自增ID时，会在KeyHolder里面返回主键
 
-batchInsert是批量插入数据，缺省情况下，所有记录的插入是在同一个事务里面执行，要么全成过，要么全失败。在某些特殊的场景，允许设置hints.forceAutoCommit来强制在非事务的情况下执行batch，这种情况下，DAL会保证在出错记录之前的记录全部写入数据库，之后的不会。batchInsert无法返回主键
+batchInsert是批量插入数据，缺省情况下，所有记录的插入是在同一个事务里面执行，要么全成功，要么全失败。在某些特殊的场景，允许设置hints.forceAutoCommit来强制在非事务的情况下执行batch，这种情况下，DAL会保证在出错记录之前的记录全部写入数据库，之后的不会。batchInsert无法返回主键
 
 combinedInsert是将多条记录通过insert into table xxx (a,b,c) values(?,?,?),(?,?,?),(?,?,?)的方式以一条语句的形式插入数据库。由于是一条语句，则类似默认情况下的batchInsert，要么全成功，要么全失败。但与batchInsert不同的是，这种方式可以通过KeyHolder返回自增主键。
 
