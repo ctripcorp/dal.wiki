@@ -32,17 +32,19 @@ com.ctrip.platform.dal.exceptions.DalException: Can not get connection from DB X
 * 或者如果时间是临晨或半夜，则有可能是数据库在维护导致短时间无法访问
 
 ## 使用BigDecimal字段报错
-
-  　com.microsoft.sqlserver.jdbc.SQLServerException: Error converting data type nvarchar to decimal
+    com.microsoft.sqlserver.jdbc.SQLServerException: Error converting data type nvarchar to decimal
 
 使用字符串形式的构造函数： new bigDecimal("123.456") 来代替 new bigDecimal(123.456)
+
+## 生成的DAO里面调用包含BigDecimal的操作报错？
+请注意传入的BigDecimal的小数部位长度要和数据库里面定义的小数部位长度对应，如果超出定义的长度，会报告
+java.sql.BatchUpdateException: Error converting data type nvarchar to decimal.
 
 ## SQL Server Driver使用keyHolder报错
 
     com.microsoft.sqlserver.jdbc.SQLServerException: 已生成用于更新的结果集
 
-这是微软的JDBC driver不支持这种方式。可以用不带KeyHolder的insert（hints， pojos）代替原来的方法
-这是由于Sql Server的nocount配置为开启的，导致数据库不返回影响行数造成的。
+这是由于Sql Server的nocount配置为开启，导致数据库不返回影响行数造成的。可以用不带KeyHolder的insert（hints， pojos）代替原来的方法
 
 ## 如果SQL中有名字重复的字段，生成的代码有问题
 需要使用AS指定不同的名字
@@ -188,10 +190,6 @@ DAL的Jar升级到1.0.1.4或最新版可以解决，之前使用的MYSQL的驱�
 
 * 如果发现影响行数是0，请检查是否设置了主键。
 * 如果影响行数不是0，请检查生成的entity里面对应的字段是否updatable为false。例如@Column(name="last_changed", updatable=false)
-
-## 生成的DAO里面调用包含BigDecimal的操作报错？
-请注意传入的BigDecimal的小数部位长度要和数据库里面定义的小数部位长度对应，如果超出定义的长度，会报告
-java.sql.BatchUpdateException: Error converting data type nvarchar to decimal.
 
 ## MySQL批处理操作返回元素值为-2的数组，[-2，-2，-2....]
 这是由于设置了下列连接串的属性造成的：
