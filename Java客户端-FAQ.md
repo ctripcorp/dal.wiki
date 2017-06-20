@@ -133,3 +133,14 @@ option="rewriteBatchedStatements=true;allowMultiQueries=true"
     com.microsoft.sqlserver.jdbc.SQLServerException: Socket closed
 
 JVM分配的内存太小，在大数据量读写情况下会导致GC时间过长，造成交换机或数据库主动断掉链接
+
+## insert，batchInsert和combinedInsert的区别
+DAL为插入多条数据提供了3个API，分别是insert，batchInsert和combinedInsert。区别如下：
+
+insert是根据传入的记录列表，按顺序一条条插入数据，每一条的成功与否和其它记录无关。在没有发生插入错误的情况下（错误的含义是发生Exception），传入的记录会执行插入操作。如果发生Exception，则停止后继插入，返回异常，已经成功的不受影响。可以通过设置hints.continueOnError来指示DAL忽略异常，从下一条继续插入。如果使用带有KeyHolder参数的insert操作，则当表的主键为自增ID时，会在KeyHolder里面返回主键
+
+batchInsert是批量插入数据，缺省情况下，所有记录的插入是在同一个事务里面执行，要么全成过，要么全失败。在某些特殊的场景，允许设置hints.forceAutoCommit来强制在非事务的情况下执行batch，这种情况下，DAL会保证在出错记录之前的记录全部写入数据库，之后的不会。batchInsert无法返回主键
+
+combinedInsert是将多条记录通过insert into table xxx (a,b,c) values(?,?,?),(?,?,?),(?,?,?)的方式以一条语句的形式插入数据库。由于是一条语句，则类似默认情况下的batchInsert，要么全成功，要么全失败。但与batchInsert不同的是，这种方式可以通过KeyHolder返回自增主键。
+
+由于用户对场景，要求各不相同，DAL出于灵活性的考虑，提供所有这些可能的数据库操作模式。用户可以根据自己的情况灵活选择。
