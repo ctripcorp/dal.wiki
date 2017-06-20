@@ -47,9 +47,6 @@ com.ctrip.platform.dal.exceptions.DalException: Can not get connection from DB X
 ## 如果SQL中有名字重复的字段，生成的代码有问题
 需要使用AS指定不同的名字
 
-## 单个entity的Update操作数据不进去
-需要指定主键
-
 ## 如何支持事务
 Dal 利用command模式来支持Transaction。具体用法参考事务支持
 
