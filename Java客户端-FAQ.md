@@ -2,7 +2,7 @@
 集中说明dal使用中常见的问题和解决方案
 
 ## 如果自己写的查询语句只包含部分列，在这种情况下DalTableDao是否支持基于原来的Entity定义的ORM
-目前不支持。如果希望对部分列作访问，请通过自定义的方式构建查询dao和entity。不支持的原因是在实际生产环境，如果不知道到底哪些列存在，要获得准确信息需可能要访问数据库，造成额外开销；并且这种情况下ORM不好处理，并且效率低下；而且针对不同查询结构使用相同的entiry非常容易造成误解。Dal后继版本可能会考虑支持，但要通过hints明确指示。
+请使用新版DAL，通过hints。partialQuery指定要映射的列名，或者hints.allowPartial让DAL自己自动在结果集和实体字段之间取交集。后者由于要获取ResultSetMetadata，可能会有一次额外的数据库访问操作，性能会稍微受到一点影响
 
 ## DAL连接MYSQL报告WARN
 Wed May 03 16:16:02 CST 2017 WARN: Establishing SSL connection without server's identity verification is not recommended. According to MySQL 5.5.45+, 5.6.26+ and 5.7.6+ requirements SSL connection must be established by default if explicit option isn't set. For compliance with existing applications not using SSL the verifyServerCertificate property is set to 'false'. You need either to explicitly disable SSL by setting useSSL=false, or set useSSL=true and provide truststore for server certificate verification. 
