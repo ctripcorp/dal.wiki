@@ -40,15 +40,6 @@ com.ctrip.platform.dal.exceptions.DalException: Can not get connection from DB X
 请注意传入的BigDecimal的小数部位长度要和数据库里面定义的小数部位长度对应，如果超出定义的长度，会报告
 java.sql.BatchUpdateException: Error converting data type nvarchar to decimal.
 
-## SQL Server Driver使用keyHolder报错
-
-    com.microsoft.sqlserver.jdbc.SQLServerException: 已生成用于更新的结果集
-
-这是由于Sql Server的nocount配置为开启，导致数据库不返回影响行数造成的。可以用不带KeyHolder的insert（hints， pojos）代替原来的方法
-
-## 如果SQL中有名字重复的字段，生成的代码有问题
-需要使用AS指定不同的名字
-
 ## 如何支持事务
 Dal 利用command模式来支持Transaction。具体用法参考事务支持
 
@@ -180,7 +171,7 @@ DAL的Jar升级到1.0.1.4或最新版可以解决，之前使用的MYSQL的驱�
 
 ## SQL Server使用 insert with keyHolder报错com.microsoft.sqlserver.jdbc.SQLServerException: 已生成用于更新的结果集。
 
-这是微软的JDBC driver不支持这种方式。可以用不带KeyHolder的insert（hints， pojos）代替原来的方法
+这是由于Sql Server的nocount配置为开启，导致数据库不返回影响行数造成的。可以用不带KeyHolder的insert（hints， pojos）代替原来的方法
 
 ## 如果SQL中有名字重复的字段，生成的代码有问题。
 
