@@ -4,6 +4,11 @@
 ## 如果自己写的查询语句只包含部分列，在这种情况下DalTableDao是否支持基于原来的Entity定义的ORM
 请使用新版DAL，通过hints。partialQuery指定要映射的列名，或者hints.allowPartial让DAL自己自动在结果集和实体字段之间取交集。后者由于要获取ResultSetMetadata，可能会有一次额外的数据库访问操作，性能会稍微受到一点影响
 
+## DAL如何支持读写分离
+缺省情况下，如果用户配置了master和slave，DAL所有的读操作都去slave，所有的写操作（增删改）都去master。
+
+如果希望在写库上读取最新的数据，可以通过设置DalHints.masterOnly()来指示DAL从马上特瑞上读取。
+
 ## DAL连接MYSQL报告WARN
 Wed May 03 16:16:02 CST 2017 WARN: Establishing SSL connection without server's identity verification is not recommended. According to MySQL 5.5.45+, 5.6.26+ and 5.7.6+ requirements SSL connection must be established by default if explicit option isn't set. For compliance with existing applications not using SSL the verifyServerCertificate property is set to 'false'. You need either to explicitly disable SSL by setting useSSL=false, or set useSSL=true and provide truststore for server certificate verification. 
 
