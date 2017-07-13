@@ -40,10 +40,8 @@
 
 `IDictionary hints = new Dictionary<String, Object>();`
 
-`IDictionary<String, IList<String>> dict = new Dictionary<String, IList<String>>();`
+`hints.Add(DALExtStatementConstant.SHARDID, "0");    //Value可以是任意值`
 
-`dict.Add("0", new List<String> { "0" });    //Value可以是任意值`
-
-`hints.Add(DALExtStatementConstant.SHARD_TABLE_DICT, dict);`
+`hints.Add(DALExtStatementConstant.TABLEID, "0");    //Value可以是任意值`
 
 * 调用任意支持hints参数的重载方法即可
