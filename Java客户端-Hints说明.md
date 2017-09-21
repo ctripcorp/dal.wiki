@@ -98,6 +98,42 @@ Columns that will be included for query。用于在查询操作中指定希望�
 
 `return (FreeEntityPojo) queryDao.query(builder, parameters,
                 hints.partialQuery("PeopleID", "Name", "CityID"));`
+## allowPartial
+Since dal-client 1.8.2
+
+Allow columns in result set do not match columns declared in entity or partialQuery.
+
+It will populate the common set of columns from result set and entity columns.
+
+It request extractor or mapper to be HintsAwareExtractor or HintsAareMapper to do the required work
+
+允许结果集中的列与实体或指定的列不一至。
+
+当不一至的时候，DAL会取两者的交集来做映射。
+
+allowPartial相当于同时具有partialQuery和ignorMIssingFields的功能。
+
+该hints的使用需要获取查询结果的ResultsetMetaData，该操作有可能会导致一次额外的数据库网络访问，并导致额外的开销。因此请酌情试用。
+
+需要支持HintsAwareExtractor 的extractor和HintsAareMapper 的mapper。
+
+目前DalRowMapperExtractor和DalSingleResultExtractor，DalDefaultJpaParser与DalDefaultJpaMapper为缺省支持的实现类。
+
+下面的例子说明了其用法。
+
+findFreeFirstMismatch方法会查询Person表，表里面有6个字段：PeopleID, Name, CityID, ProvinceID, CountryID, DataChange_LastTime。
+
+FreeEntityMismatchPojo包含6个字段：PeopleID, Name, CityID, Province, Country, Time。
+
+两者交集为PeopleID, Name, CityID。
+
+测试案例的含义是，如果DalHints没有任何设置，则会报告ResultMappingError的错误
+
+反之设置了allowPartial则Dal会取两者交集做映射。
+
+        hints = new DalHints().allowPartial();
+        ret = findFreeFirstMismatch(name, cityIds, hints.inAllShards());
+
 ## ignoreMissingFields
 Since dal-cleint 1.6.2
 
