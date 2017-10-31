@@ -186,6 +186,7 @@ DAL的Jar升级到1.0.1.4或最新版可以解决，之前使用的MYSQL的驱�
 
 * 如果发现影响行数是0，请检查是否设置了主键。
 * 如果影响行数不是0，请检查生成的entity里面对应的字段是否updatable为false。例如@Column(name="last_changed", updatable=false)
+* mysql 的update触发器的工作原理是必须有至少一个字段发生变化，才能触发
 
 ## MySQL批处理操作返回元素值为-2的数组，[-2，-2，-2....]
 这是由于设置了下列连接串的属性造成的：
