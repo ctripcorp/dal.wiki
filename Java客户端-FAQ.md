@@ -188,6 +188,13 @@ DAL的Jar升级到1.0.1.4或最新版可以解决，之前使用的MYSQL的驱�
 * 如果影响行数不是0，请检查生成的entity里面对应的字段是否updatable为false。例如@Column(name="last_changed", updatable=false)
 * mysql 的update触发器的工作原理是必须有至少一个字段发生变化，才能触发
 
+## MySQL批处理操作非常慢
+这是由于mysql缺省对批处理里面的每条sql都是单独执行和发送。可以设置下列连接串的属性改进：
+
+connectionProperties="rewriteBatchedStatements=true;allowMultiQueries=true"
+
+设置后对批处理的影响见下面说明
+
 ## MySQL批处理操作返回元素值为-2的数组，[-2，-2，-2....]
 这是由于设置了下列连接串的属性造成的：
 
