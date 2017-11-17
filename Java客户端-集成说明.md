@@ -102,7 +102,7 @@ Install到本地repo的命令如下：
     <dependency>
         <groupId>com.ctrip.platform</groupId>
         <artifactId>dal-client</artifactId>
-        <version>1.6.1</version>
+        <version>1.13.1</version>
     </dependency>
 
 # 复制配置文件
