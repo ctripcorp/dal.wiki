@@ -1,6 +1,6 @@
 # Java客户端1.13.1
 日期：2017-11-16
-* 改进DalLoger接口，支持dao，内部task，内部action，statement执行级别的日志
+* 扩展DalLoger接口。添加了支持dao请求，内部任务，内部操作，statement执行等级别的日志通知回调
 * 在数据库链接由于网络故障断开的情况下，指示数据源回收该链接，避免后即请求发往已失效的链接
 * 支持allowPartial hints
 * 修正DAL内部执行并发任务的线程池无法配置的bug
