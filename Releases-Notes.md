@@ -9,6 +9,7 @@
 * 基于取模计算的分片策略，支持column与columns等价，tableColumn和tableColumns等价
 * Dal.xml里面的数据库类型判断支持忽略大小写
 * 修复AbstractSqlBuilder没有dbCategory缺省值的issue
+* 避免了在多线程环境下，由于用户误用导致的获取结果不正确的问题。
 
 # Java客户端1.7.0
 日期：2017-4-21
