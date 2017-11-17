@@ -1,3 +1,15 @@
+# Java客户端1.13.1
+日期：2017-11-16
+* 改进DalLoger接口，支持dao，内部task，内部action，statement执行级别的日志
+* 在数据库链接由于网络故障断开的情况下，指示数据源回收该链接，避免后即请求发往已失效的链接
+* 支持allowPartial hints
+* 修正DAL内部执行并发任务的线程池无法配置的bug
+* 修正query size显示不正确的bug
+* LogEntry增加获取影响行数的接口：getAffectedRows 和 getAffectedRowsArray
+* 基于取模计算的分片策略，支持column与columns等价，tableColumn和tableColumns等价
+* Dal.xml里面的数据库类型判断支持忽略大小写
+* 修复AbstractSqlBuilder没有dbCategory缺省值的issue
+
 # Java客户端1.7.0
 日期：2017-4-21
 * [UpdatableEntity, 支持对字段更新标记的操作。更新时，只有被标记为修改过的字段才会被包括进更新语句](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-UpdatableEntity)
