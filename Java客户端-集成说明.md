@@ -63,7 +63,7 @@ Install到本地repo的参考命令如下：
 ### 注意
 
 1. DAL的编译依赖javax.servlet和javax.servlet-api，如果没有请看下面的安装介绍
-2. DAL已经包含了对稳定版本SqlServer和Mysql驱动jar的引用，请用户不要自行引用其他版本的驱动
+2. DAL已经包含了对稳定版本SqlServer，Mysql和oracle驱动jar的引用，请用户不要自行引用其他版本的驱动
 3. DAL使用tomcat-jdbc 7.0.52版本，请不要自己额外配置该依赖，以免发生冲突而产生问题
 
 ### 安装依赖
@@ -86,6 +86,11 @@ DAL依赖一些第三方库。如果用户缺乏相关依赖，可能会导致�
 假定copy到本地D:\目录下，deploy到公司repo的参考命令如下
 
     mvn deploy:deploy-file -DgroupId=com.microsoft.sqlserver -DartifactId=sqljdbc -Dversion=4.0.2206 -Dpackaging=jar -Dfile=d:\sqljdbc-4.0.2206.jar -DrepositoryId=your-nexus-releases-repo -Durl=http://yourcorp.com:8081/nexus/content/repositories/yourreleaserepo
+
+[Oracle驱动的备份](https://github.com/ctripcorp/dal/blob/master/doc/dependency/ojdbc6_11.2.0.4.jar)
+安装命令参考：
+
+    mvn deploy:deploy-file -DgroupId=com.oracle -DartifactId=ojdbc6 -Dversion=11.2.0.4 -Dpackaging=jar -Dfile=d:\drivers\ojdbc6_11.2.0.4.jar -DrepositoryId=your-nexus-releases-repo -Durl=http://yourcorp.com:8081/nexus/content/repositories/yourreleaserepo
 
 Install到本地repo的命令如下：
 
