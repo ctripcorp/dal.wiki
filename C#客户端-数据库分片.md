@@ -6,6 +6,8 @@
 ![](https://github.com/ctripcorp/dal/blob/master/doc/csharp_dal_sharding_db.png)
 `shardingStrategy="class=Arch.Data.DbEngine.Sharding.ModShardingStrategy;column=ID;mod=2;shardByDB=true"`
 
+![](https://github.com/ctripcorp/dal/blob/master/doc/csharp_dal_sharding_range.png)
+
 **shardingStrategy属性详解**：
 * class:指定分片的策略，当前内置了取模和范围两种策略，分别用Arch.Data.DbEngine.Sharding.ModShardingStrategy和Arch.Data.DbEngine.Sharding.SequenceShardingStrategy来表示；
 * column:用于分片的数据表字段，多个字段请用逗号隔开；
