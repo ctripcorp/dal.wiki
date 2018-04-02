@@ -1,3 +1,18 @@
+# Java客户端1.15.0
+日期：2018-03-30
+* 支持基于注解形式的事务声明，并简化了构建和使用方法
+* 支持灵活的自定义sql builder
+* 优化StatementParameters API，支持按名字或下标批量指定参数是否敏感
+* 支持将生成的主键写回原来的实体对象
+* 添加AbstractColumnShardStrategy以方便用户在复用大部分模板的情况下自定义分片算法
+* SelectSqlBuilder支持selectAllColumns()。调用后会将表里所有的字段名字列为查询字段
+* 重构DalColumnMapRowMapper以支持多线程情景下的使用
+* 重构sql执行时间相关的监控逻辑，移除DalWatcher
+* 支持构建sql中多种匹配模式的like操作参数配置
+* ShardColModShardStrategy支持大小写不敏感。包括表名和列名的配置
+* 对Dal.config/xml里面的关键属性做校验以尽早发现人为导致的拼写错误
+* 通过加大缺省buffer大小优化Base64编码效率
+
 # Java客户端1.13.1
 日期：2017-11-16
 * 扩展DalLoger接口。添加了支持dao请求，内部任务，内部操作，statement执行等级别的日志通知回调
