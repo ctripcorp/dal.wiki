@@ -5,6 +5,8 @@ Free Sql builder允许用户通过调用API的方式，在Java程序里自己拼
 * FreeSelectSqlBuilder专为处理查询语句构建
 * FreeUpdateSqlBuilder专为处理更新语句构建
 
+两者共同的父类是AbstractFreeSqlBuilder。下面的例子多以AbstractFreeSqlBuilder作为测试对象。
+
 由于携程目前也开放用户使用mybatis，Free Sql Builder的做法与mybatis等在程序外部维护单独的SQL文件的做法相比其好处是开发人员可以在同一个上下文编辑SQL语句，不用切换环境，需要的代码量极少，并且调试和构建都非常方便。
 
 Free Sql Builder与mybatis相比，具有以下优势：
@@ -81,6 +83,164 @@ Builder提供大量常用方法以适应各种需求。并提供方便的特性�
     public AbstractFreeSqlBuilder appendTable(String tableName, String alias)：添加表名，并指定别名
     public AbstractFreeSqlBuilder appendExpression(String expression)：添加表达式
     public AbstractFreeSqlBuilder appendExpressions(Object...expressions)：以表达式的形式添加多个字符串，或者语句
+
+    private static final String template = "template";
+    private static final String wrappedTemplate = "[template]";
+    private static final String expression = "count()";
+    private static final String elseTemplate = "elseTemplate";
+    private static final String EMPTY = "";
+    private static final String logicDbName = "dao_test_sqlsvr_tableShard";
+    private static final String tableName = "dal_client_test";
+     
+    @Test
+    public void testAppend() {
+        AbstractFreeSqlBuilder test = create();
+        test.append(template);
+        assertEquals(template, test.build());
+    }
+     
+    @Test
+    public void testAppendCondition() {
+        AbstractFreeSqlBuilder test = create();
+        test.appendWhen(true, template);
+        assertEquals(template, test.build());
+         
+        test = create();
+        test.appendWhen(false, template);
+        assertEquals(EMPTY, test.build());
+    }
+     
+    @Test
+    public void testAppendConditionWithElse() {
+        AbstractFreeSqlBuilder test = create();
+        test.appendWhen(true, template, elseTemplate);
+        assertEquals(template, test.build());
+         
+        test = create();
+        test.appendWhen(false, template, elseTemplate);
+        assertEquals(elseTemplate, test.build());
+    }
+     
+    @Test
+    public void testAppendClause() {
+        AbstractFreeSqlBuilder test = create();
+        test.append(new Text(template));
+        assertEquals(template, test.build());
+    }
+     
+    @Test
+    public void testAppendClauseCondition() {
+        AbstractFreeSqlBuilder test = create();
+        test.appendWhen(true, new Text(template));
+        assertEquals(template, test.build());
+         
+        test = create();
+        test.appendWhen(false, new Text(template));
+        assertEquals(EMPTY, test.build());
+    }
+     
+    @Test
+    public void testAppendClauseConditionWithElse() {
+        AbstractFreeSqlBuilder test = create();
+        test.appendWhen(true, new Text(template), new Text(elseTemplate));
+        assertEquals(template, test.build());
+         
+        test = create();
+        test.appendWhen(false, new Text(template), new Text(elseTemplate));
+        assertEquals(elseTemplate, test.build());
+    }
+     
+    @Test
+    public void testAppendColumn() {
+        AbstractFreeSqlBuilder test = create();
+        test.appendColumn(template);
+        test.setLogicDbName(logicDbName);
+        assertEquals("[" + template + "]", test.build());
+         
+        test = create();
+        test.appendColumn(template, template);
+        test.setLogicDbName(logicDbName);
+        assertEquals("[" + template + "] AS " + template, test.build());
+     
+        test = create();
+        test.append(column(template).as(template));
+        test.setLogicDbName(logicDbName);
+        assertEquals("[" + template + "] AS " + template, test.build());
+    }
+     
+    @Test
+    public void testAppendTable() {
+        String noShardTable = "noShard";
+         
+        AbstractFreeSqlBuilder test = create();
+        test.appendTable(noShardTable);
+        test.setLogicDbName(logicDbName);
+        test.setHints(new DalHints());
+        assertEquals("[" + noShardTable + "]", test.build());
+         
+        test = create();
+        test.appendTable(tableName);
+        test.setLogicDbName(logicDbName);
+        test.setHints(new DalHints().inTableShard(1));
+        assertEquals("[" + tableName + "_1]", test.build());
+         
+        test = create();
+        test.appendTable(tableName, template);
+        test.setLogicDbName(logicDbName);
+        test.setHints(new DalHints().inTableShard(1));
+        assertEquals("[" + tableName + "_1] AS " + template, test.build());
+     
+        test = create();
+        test.append(table(tableName).as(template));
+        test.setLogicDbName(logicDbName);
+        test.setHints(new DalHints().inTableShard(1));
+        assertEquals("[" + tableName + "_1] AS " + template, test.build());
+    }
+     
+    @Test
+    public void testBuildMeltdownAtBegining() throws SQLException {
+        FreeSelectSqlBuilder test = createTest();
+     
+        test = createTest();
+        test.where(template).ignoreNull(null).and().appendExpression(template).or().appendExpression(template).ignoreNull(null).groupBy(template);
+        assertEquals("WHERE template GROUP BY [template]", test.build());
+    }
+     
+    @Test
+    public void testAutoMeltdown() throws SQLException {
+        AbstractFreeSqlBuilder test = new AbstractFreeSqlBuilder();
+        test.appendExpressions(AND).bracket(AND, OR, AND);
+        assertEquals("", test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.appendExpressions(template, AND).bracket(AND, OR, AND);
+        assertEquals(template, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template, AND).bracket(AND, OR, AND).appendColumn(template);
+        assertEquals(template + " " +wrappedTemplate, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template, AND).bracket(AND, OR, AND).appendTable(template);
+        assertEquals(template + " " + wrappedTemplate, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template).ignoreNull(null).append(AND).bracket(AND, OR, AND).appendTable(template);
+        assertEquals(wrappedTemplate, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template, AND).bracket(AND, OR, AND).appendTable(template).append(AND).append(expression(template)).ignoreNull(null);
+        assertEquals(template+ " " + wrappedTemplate, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template, AND).bracket(AND, OR, AND, template).appendTable(template).append(AND).append(expression(template)).ignoreNull(null);
+        assertEquals("template AND (template) [template]", test.build());
+    }
 
 ## 拼接查询相关SQL片段的方法
 
