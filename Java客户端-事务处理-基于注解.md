@@ -10,6 +10,7 @@
 可以用以下两种方式中任一种方式进行配置
 
 ## config类配置
+
     import org.springframework.context.annotation.Configuration;
     import com.ctrip.platform.dal.dao.annotation.EnableDalTransaction;
       
@@ -18,12 +19,14 @@
     public class TransactionConfig {}
 
 ## xml文件配置 
+
     <bean class="com.ctrip.platform.dal.dao.client.DalTransactionalEnabler"/>  
     <bean id="TransactionAnnoClassSqlServer" class="test.com.ctrip.platform.dal.dao.annotation.normal.TransactionAnnoClassSqlServer"/>
 
 ## 使用方法
 
 在需要事务的方法上加上@DalTransactional注解以及指定逻辑库，如下示例中的perform()方法
+
     @Component
     public class TransactionAnnoClassSqlServer {
         public static final String DB_NAME = MySqlDatabaseInitializer.DATABASE_NAME;
@@ -36,6 +39,7 @@
     }
 
 通过spring的@Autowired注解来注入配置的包含事务方法的类，比如 TransactionAnnoClassSqlServer，即可调用该类中的事务方法，比如perform()方法
+
     public class TransactionTestSqlServerUser implements TransactionTestUser{
         @Autowired
         private TransactionAnnoClassSqlServer test;
@@ -62,7 +66,7 @@
 * 如果@Shard对应的值是null，则会通过配置的分片策略计算DalHints里面分片值。
 * 如果没有@Shard，则通过配置的分片策略计算DalHints里面分片值。
 
-    public class TransactionAnnoClassSqlServer {
+     public class TransactionAnnoClassSqlServer {
         public static final String DB_NAME_SHARD = "dao_test_sqlsvr_dbShard";
       
         @Transactional(logicDbName = DB_NAME_SHARD)
@@ -94,3 +98,4 @@
         public String performWitShard(@Shard String id, DalHints hints) {
             return performTaskWitShard(id, hints);
         }
+
