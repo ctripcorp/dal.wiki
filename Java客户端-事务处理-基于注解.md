@@ -99,3 +99,30 @@
             return performTaskWitShard(id, hints);
         }
 
+## 限制
+
+DAL不支持分布式事务，当检测到下列可能引起分布式事务的情况下，Dal会报错并触发回滚：
+
+* 当前事务所与同一线程新的事务或非事务调用不在同一个逻辑数据库（databaseSet级别）时
+* 是同一个逻辑数据库，但操作可能不是同一个分片时
+
+如果用户确实有需求要在一个事务执行过程中，调用其它数据库，可以考虑通过DAL内置的异步支持来实现。例如如果通过Aspect的方式在某事务执行的时候，调用其它数据库写log，可以通过异步的方式来实现：
+
+    if(changeLogList == null || changeLogList.size() == 0)
+        return;
+      
+    // 告诉DAL，当前操作要使用异步执行的方式
+    DalHints hints = new DalHints().asyncExecution();
+    // 这里changeLogList里面必须有值，否则生成的代码会判断changeLogList为空并直接返回，会导致后面的future 报告NPE
+    logInputchangelogDao.batchInsert(hints, changeLogList);
+    // 如果需要同步等待结束，可以用下面的代码。如果不关心，则可以忽略
+    Future<?> future = hints.getAsyncResult();     
+    future.get();
+    
+## 隔离级别
+
+在没有预先指定的情况下，DAL事务的隔离级别会使用驱动提供的缺省隔离级别，请注意不同数据库驱动，其缺省隔离级别可能不同。
+
+一般来说mysql的缺省级别是TRANSACTION_REPEATABLE_READ，sqlserver是TRANSACTION_READ_COMMITTED
+
+如果希望自己指定隔离级别，可以通过DalHints设置isolationLevel来实现
