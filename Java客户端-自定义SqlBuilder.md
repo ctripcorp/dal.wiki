@@ -1,4 +1,5 @@
 # 简介
+since 1.15.0
 
 Free Sql builder允许用户通过调用API的方式，在Java程序里自己拼接包含任意表，任意语句组合的SQL语句。使用方式类似基于单表的SelectSqlBuilder等类的用法。按照用途分为两个：
 
