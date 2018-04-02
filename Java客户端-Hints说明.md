@@ -271,6 +271,12 @@ Columns that will be included for update
     DalHints hints = new DalHints().exclude("dbIndex").include("quantity", "dbIndex", "address");
     int[] result = dao.batchUpdate(hints, pojos);
 
+## selectByNames
+
+since 1.13.8
+
+缺省情况下，通过DalTableDao查询会使用SELECT* 来声明字段列表，DBA反馈这样做会消耗数据库性能。在设置了selectByNames的情况下，DalTableDao将按照明确的字段名查询。
+
 # 数据库或表的shard相关
 ## shard
 通过直接指定shard id的方式决定数据库操作针对哪个shard
