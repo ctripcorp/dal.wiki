@@ -163,6 +163,17 @@ If it is OK to allow some column not defined in pojo.
 
 `dao.insert(new DalHints().enableIdentityInsert(), daoPojo);`
 
+## setIdentityBack
+since 1.15.0
+
+将生成的主键设置回原来的pojo。注意在异步执行的情况下，主线程可能不能及时刷新到其他线程生成的主键。可以把主键对应的属性标记为volatile来避免
+
+    KeyHolder holder = new KeyHolder();
+    int[] res = dao.insert(new DalHints().setIdentityBack(), holder, entities);
+    int i = 0;
+    for(ClientTestModelJpa pojo: entities)
+        Assert.assertEquals(holder.getKey(i++).intValue(), pojo.getId().intValue());
+    
 ## asyncExecution
 在调用任何DAO的API之前设置DalHints为异步执行模式，则执行的结果会放到hints里面，原方法返回null或0。应用在调用结束后取得Future即可。
 `hints = new DalHints().asyncExecution();`
