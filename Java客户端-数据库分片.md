@@ -10,6 +10,10 @@
 ### 如无特别说明，所有的字段，表名等字符相关信息全部是大小写敏感的
 **为了展示功能，这里大量使用了dal的单元测试代码。实际使用中请使用code gen生成的dao，不要自己调用DalTableDao，DalQueryDao或者DalClient接口及实现。**
 
+since 1.15.0. DalShardingStrategy#locateTableShard接口添加了tableName参数。
+
+    String locateTableShard(DalConfigure configure, String logicDbName, String tabelName, DalHints hints);
+
 # 配置指南
 示例配置
 
@@ -414,6 +418,29 @@ shardId〉shardValue〉shardColValue〉parameters〉fields
             assertResEquals(3, res);
             assertKeyHolder(holder);
         }
+
+## 自定义类似ShardColModShardStrategy
+
+since 1.15.0
+
+由于很多用户需要类似ShardColModShardStrategy的逻辑，但提供自己的计算方式，DAL新版本提供了AbstractColumnShardStrategy。该抽象策略要求继承类实现两个方法：
+
+    /**
+     * Locate DB shard value
+     * @param value column or parameter value
+     * @return DB shard id
+     */
+    abstract public String calculateDbShard(Object value);
+     
+    /**
+     * Locate table shard value
+     * @param tableName the rawTableName table name template without any sharding separator or shard id suffix
+     * @param value column or parameter value
+     * @return table shard id
+     */
+    abstract public String calculateTableShard(String rawTableName, Object value);
+
+ShardColModShardStrategy类已经改造为继承自这个抽象类并实现了这两个接口，用户可以借鉴这个类实现
 
 ## 跨shard的批量操作
 DalTableDao里面的下面操作支持shard的批量操作
