@@ -1,10 +1,10 @@
 # Java客户端1.15.0
 日期：2018-03-30
-* 支持基于注解形式的事务声明，并简化了构建和使用方法
-* 支持灵活的自定义sql builder
+* [支持基于注解形式的事务声明，并简化了构建和使用方法](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-%E4%BA%8B%E5%8A%A1%E5%A4%84%E7%90%86-%E5%9F%BA%E4%BA%8E%E6%B3%A8%E8%A7%A3)
+* [支持灵活的自定义sql builder](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-%E8%87%AA%E5%AE%9A%E4%B9%89SqlBuilder)
 * 优化StatementParameters API，支持按名字或下标批量指定参数是否敏感
-* 支持将生成的主键写回原来的实体对象
-* 添加AbstractColumnShardStrategy以方便用户在复用大部分模板的情况下自定义分片算法
+* [支持将生成的主键写回原来的实体对象](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-Hints%E8%AF%B4%E6%98%8E#setidentityback)
+* [添加AbstractColumnShardStrategy以方便用户在复用大部分模板的情况下自定义分片算法](https://github.com/ctripcorp/dal/wiki/Java%E5%AE%A2%E6%88%B7%E7%AB%AF-%E6%95%B0%E6%8D%AE%E5%BA%93%E5%88%86%E7%89%87#%E8%87%AA%E5%AE%9A%E4%B9%89%E7%B1%BB%E4%BC%BCshardcolmodshardstrategy)
 * SelectSqlBuilder支持selectAllColumns()。调用后会将表里所有的字段名字列为查询字段
 * 重构DalColumnMapRowMapper以支持多线程情景下的使用
 * 重构sql执行时间相关的监控逻辑，移除DalWatcher
