@@ -129,9 +129,9 @@ AbstractFreeSqlBuilder里面的
 
 一般来说，只有参数满足一定条件，比如不是null，或者数值在某个正常范围内，该参数相关的SQL片段表达式才能够加入到最终的SQL里面。为了方便，避免写if-else，下列两个方法可以方便的标记当前最后一个添加表达式是否有效。
 
-* public AbstractFreeSqlBuilder ignoreNull()：指定当前添加的最后一个表达式是否要包含在最终的拼接结果里。如果表达式里面的value为null，则忽略
-* public AbstractFreeSqlBuilder ignoreNull(Object value)：指定当前添加的最后一个表达式是否要包含在最终的拼接结果里。如果指定的value为null，则忽略。这种做法的目的是允许判断条件不是表达式本身的参数值
-* public AbstractFreeSqlBuilder when(Boolean condition指定当前添加的最后一个表达式是否要包含在最终的拼接结果里。如果condition为true，则添加，反之则忽略
+    public AbstractFreeSqlBuilder ignoreNull()：指定当前添加的最后一个表达式是否要包含在最终的拼接结果里。如果表达式里面的value为null，则忽略
+    public AbstractFreeSqlBuilder ignoreNull(Object value)：指定当前添加的最后一个表达式是否要包含在最终的拼接结果里。如果指定的value为null，则忽略。这种做法的目的是允许判断条件不是表达式本身的参数值
+    public AbstractFreeSqlBuilder when(Boolean condition指定当前添加的最后一个表达式是否要包含在最终的拼接结果里。如果condition为true，则添加，反之则忽略
 
 AbstractFreeSqlBuilder 的这些方法其实调用的是Expression里面同样的方法。
 
@@ -139,9 +139,117 @@ AbstractFreeSqlBuilder 的这些方法其实调用的是Expression里面同样�
 
 从为了代码可读性和效率方面考虑，用户可以一次append大段的包括多个参数占位符“？”的SQL语句，再为语句中包含的每个参数设置实际值。提供的方法有：
 
-* public AbstractFreeSqlBuilder set(String name, Object value, int sqlType)：添加指定名字和类型的参数
-* public AbstractFreeSqlBuilder setNullable(String name, Object value, int sqlType)：在参数值不为空的情况下添加指定名字和类型的参数
-* public AbstractFreeSqlBuilder set(boolean condition, String name, Object value, int sqlType)：在condition为true的情况下添加指定名字和类型的参数
-* public AbstractFreeSqlBuilder setIn(String name, List<?> values, int sqlType)：添加指定名字和类型的in参数
-* public AbstractFreeSqlBuilder setInNullable(String name, List<?> values, int sqlType)：在参数值不为空的情况下添加指定名字和类型的in参数
-* public AbstractFreeSqlBuilder setIn(boolean condition, String name, List<?> values, int sqlType)：在condition为true的情况下添加指定名字和类型的in参数
+    public AbstractFreeSqlBuilder set(String name, Object value, int sqlType)：添加指定名字和类型的参数
+    public AbstractFreeSqlBuilder setNullable(String name, Object value, int sqlType)：在参数值不为空的情况下添加指定名字和类型的参数
+    public AbstractFreeSqlBuilder set(boolean condition, String name, Object value, int sqlType)：在condition为true的情况下添加指定名字和类型的参数
+    public AbstractFreeSqlBuilder setIn(String name, List<?> values, int sqlType)：添加指定名字和类型的in参数
+    public AbstractFreeSqlBuilder setInNullable(String name, List<?> values, int sqlType)：在参数值不为空的情况下添加指定名字和类型的in参数
+    public AbstractFreeSqlBuilder setIn(boolean condition, String name, List<?> values, int sqlType)：在condition为true的情况下添加指定名字和类型的in参数
+
+# 扩展API
+
+为了更加灵活的构建SQL，DAL提供Expressions类，运行直接创建表达式。
+
+    public static Expression createColumnExpression(String template, String columnName)：添加自定义的保护列名的表达式
+    public static Expression expression(boolean condition, String template) ：满足条件时创建表达式，否则返回NULL表达式
+    public static Clause expression(boolean condition, String template, String elseTemplate)：根据条件返回不同的表达式
+    leftBracket，rightBracket：左右括号快速引用
+    public static Clause bracket(Clause... clauses)：批量添加语句并括起来
+    AND，OR，NOT：操作符引用
+    equal，notEqual，greaterThan，greaterThanEquals，lessThan，lessThanEquals，between，like，notLike，in，notIn，isNull，isNotNull：各种基于列名的表达式，支持包含和不包含参数值两种做法
+    NULL：缺省的NULL表达式
+
+# SQL拼接说明
+自动填充空格
+
+DAL拼接最后的SQL语句的时候，会自动在每个添加的语句间增加空格” “。这样用户无需在提供语句模板的时候为语句间的分隔担心。为了美观和符合惯用法，DAL添加空格时还符合下面的规则：
+
+* 如果当前语句为括号，无论左右括号，则不自动添加后继空格
+* 如果下一个语句是括号或者逗号–COMMA，则不自动添加后继空格
+
+如果用户还是想绕过这个规则，可以在添加括号或者逗号的前后添加AbstractFreeSqlBuilder .EMPTY。通过为EMPTY增加空格，最终的效果会是绕过上述规则
+
+# 支持表名，列名
+
+所有参数是列名或表名的方法都会把字符串参数添加为列名和表名。在构建SQL的时候，列名和表名会使用数据库相关的引用符号来包裹原始值。例如：
+
+在SqlServer，表名或列名为someName，则最终构建的为[someName]。
+
+在MySql，表名或列名为someName，则最终构建的为`someName`。
+
+# 支持分表
+
+如果逻辑数据库配置了分表策略，并通过支持表名的方法添加表名，则在构建的时候会首先判断对应表名是否属于分表表名，如果是，则根据hints和parameters自动判断分表对应的分片值并构造实际表名。
+
+    @Test
+    public void testAppendTable() {
+        String noShardTable = "noShard";
+         
+        AbstractFreeSqlBuilder test = createDisabled();
+        test.appendTable(noShardTable);
+        test.setLogicDbName(logicDbName);
+        test.setHints(new DalHints());
+        assertEquals("[" + noShardTable + "]", test.build());
+         
+        test = createDisabled();
+        test.appendTable(tableName);
+        test.setLogicDbName(logicDbName);
+        test.setHints(new DalHints().inTableShard(1));
+        assertEquals("[" + tableName + "_1]", test.build());
+         
+        test = createDisabled();
+        test.appendTable(tableName, template);
+        test.setLogicDbName(logicDbName);
+        test.setHints(new DalHints().inTableShard(1));
+        assertEquals("[" + tableName + "_1] AS " + template, test.build());
+     
+        test = createDisabled();
+        test.append(table(tableName).as(template));
+        test.setLogicDbName(logicDbName);
+        test.setHints(new DalHints().inTableShard(1));
+        assertEquals("[" + tableName + "_1] AS " + template, test.build());
+    }
+
+# 参数自动消除
+
+如果拼接的某些表达式为null，则在构建的时候会按照一定规则消除。这种做法可以避免写繁琐的if-else判断。有助于顺序的描述SQL拼接过程。
+
+支持的方法有上面介绍的ignoreNull和when方法
+
+    @Test
+    public void testAutoMeltdown() throws SQLException {
+        AbstractFreeSqlBuilder test = new AbstractFreeSqlBuilder();
+        test.appendExpressions(AND).bracket(AND, OR, AND);
+        assertEquals("", test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.appendExpressions(template, AND).bracket(AND, OR, AND);
+        assertEquals(template, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template, AND).bracket(AND, OR, AND).appendColumn(template);
+        assertEquals(template + " " +wrappedTemplate, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template, AND).bracket(AND, OR, AND).appendTable(template);
+        assertEquals(template + " " + wrappedTemplate, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template).ignoreNull(null).append(AND).bracket(AND, OR, AND).appendTable(template);
+        assertEquals(wrappedTemplate, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template, AND).bracket(AND, OR, AND).appendTable(template).append(AND).append(expression(template)).ignoreNull(null);
+        assertEquals(template+ " " + wrappedTemplate, test.build());
+         
+        test = new AbstractFreeSqlBuilder();
+        test.setLogicDbName(logicDbName);
+        test.appendExpressions(template, AND).bracket(AND, OR, AND, template).appendTable(template).append(AND).append(expression(template)).ignoreNull(null);
+
+
+    assertEquals("template AND(template)[template]", test.build());
+}
